@@ -5,6 +5,8 @@ package edu.ncsu.csc326.coffee_maker.repositories;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.Optional;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,7 +44,27 @@ class RecipeRepositoryTest {
 
 	@Test
 	public void test() {
-		fail("Not yet implemented");
+		Optional<Recipe> recipe = recipeRepository.findByName("Coffee");
+		Recipe actualRecipe = recipe.get();
+		assertAll("Recipe contents",
+				() -> assertEquals("Coffee", actualRecipe.getName()),
+				() -> assertEquals(50, actualRecipe.getPrice()),
+				() -> assertEquals(3, actualRecipe.getCoffee()),
+				() -> assertEquals(0, actualRecipe.getMilk()),
+				() -> assertEquals(0, actualRecipe.getSugar()),
+				() -> assertEquals(0, actualRecipe.getChocolate()));
+		recipe = recipeRepository.findByName("Latte");
+		Recipe actualRecipe2 = recipe.get();
+		assertAll("Recipe contents", 
+				() -> assertEquals("Latte", actualRecipe2.getName()),
+				() -> assertEquals(100, actualRecipe2.getPrice()),
+				() -> assertEquals(3, actualRecipe2.getCoffee()),
+				() -> assertEquals(2, actualRecipe2.getMilk()),
+				() -> assertEquals(1, actualRecipe2.getSugar()),
+				() -> assertEquals(0, actualRecipe2.getChocolate()));
+		recipe = recipeRepository.findByName("Unknown");
+		assertTrue(recipe.isEmpty());
+		
 	}
 
 }
