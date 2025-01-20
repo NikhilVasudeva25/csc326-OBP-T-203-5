@@ -7,20 +7,21 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 /**
- * Recipe for the coffee maker. Recipe is a Data Access Object (DAO) is tied to the database using
- * Hibernate libraries. RecipeRepository provides the methods for database CRUD operations.
+ * Recipe for the coffee maker. Recipe is a Data Access Object (DAO) is tied to
+ * the database using Hibernate libraries. RecipeRepository provides the methods
+ * for database CRUD operations.
  */
 @Entity
-@Table(name = "recipes")
+@Table ( name = "recipes" )
 public class Recipe {
 
     /** Recipe id */
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue ( strategy = GenerationType.IDENTITY )
     private Long    id;
 
     /** Recipe name */
-    private String name;
+    private String  name;
 
     /** Recipe price */
     private Integer price;
@@ -36,25 +37,26 @@ public class Recipe {
 
     /** Amount chocolate */
     private Integer chocolate;
-    
+
     /**
      * Creates a default recipe for the coffee maker.
      */
     public Recipe () {
         this.name = "";
     }
-    
+
     /**
      * Creates a recipe from all the fields
      */
-    public Recipe(Long id, String name, Integer price, Integer coffee, Integer milk, Integer sugar, Integer chocolate) {
-    	this.id = id;
-    	this.name = name;
-    	this.price = price;
-    	this.coffee = coffee;
-    	this.milk = milk;
-    	this.sugar = sugar;
-    	this.chocolate = chocolate;
+    public Recipe ( final Long id, final String name, final Integer price, final Integer coffee, final Integer milk,
+            final Integer sugar, final Integer chocolate ) {
+        setId( id );
+        setName( name );
+        setPrice( price );
+        setCoffee( coffee );
+        setMilk( milk );
+        setSugar( sugar );
+        setChocolate( chocolate );
     }
 
     /**
@@ -62,7 +64,7 @@ public class Recipe {
      *
      * @return the ID
      */
-    public Long getId() {
+    public Long getId () {
         return id;
     }
 
