@@ -32,6 +32,7 @@ public class RecipeServiceImpl implements RecipeService {
 	public RecipeDto createRecipe(RecipeDto recipeDto) {
 		Recipe recipe = RecipeMapper.mapToRecipe(recipeDto);
 		Recipe savedRecipe = recipeRepository.save(recipe);
+		int x = 0;
 		return RecipeMapper.mapToRecipeDto(savedRecipe);
 	}
 	
