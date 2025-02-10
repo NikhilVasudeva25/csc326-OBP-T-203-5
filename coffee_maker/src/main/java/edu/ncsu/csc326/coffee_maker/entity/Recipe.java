@@ -1,9 +1,15 @@
 package edu.ncsu.csc326.coffee_maker.entity;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 /**
@@ -18,45 +24,33 @@ public class Recipe {
     /** Recipe id */
     @Id
     @GeneratedValue ( strategy = GenerationType.IDENTITY )
-    private Long    id;
+    private Long                   id;
 
     /** Recipe name */
-    private String  name;
+    private String                 name;
 
     /** Recipe price */
-    private Integer price;
-
-    /** Amount coffee */
-    private Integer coffee;
-
-    /** Amount milk */
-    private Integer milk;
-
-    /** Amount sugar */
-    private Integer sugar;
-
-    /** Amount chocolate */
-    private Integer chocolate;
+    private Integer                price;
+    /** List of ingredient */
+    @OneToMany ( cascade = CascadeType.ALL, fetch = FetchType.EAGER )
+    private final List<Ingredient> ingredients;
 
     /**
      * Creates a default recipe for the coffee maker.
      */
     public Recipe () {
         this.name = "";
+        ingredients = new ArrayList<Ingredient>();
     }
 
     /**
      * Creates a recipe from all the fields
      */
-    public Recipe ( final Long id, final String name, final Integer price, final Integer coffee, final Integer milk,
-            final Integer sugar, final Integer chocolate ) {
+    public Recipe ( final Long id, final String name, final Integer price ) {
         setId( id );
         setName( name );
         setPrice( price );
-        setCoffee( coffee );
-        setMilk( milk );
-        setSugar( sugar );
-        setChocolate( chocolate );
+        ingredients = new ArrayList<Ingredient>();
     }
 
     /**
@@ -77,82 +71,6 @@ public class Recipe {
     @SuppressWarnings ( "unused" )
     private void setId ( final Long id ) {
         this.id = id;
-    }
-
-    /**
-     * Returns amount of chocolate in the recipe.
-     *
-     * @return Returns the amtChocolate.
-     */
-    public Integer getChocolate () {
-        return chocolate;
-    }
-
-    /**
-     * Sets the amount of chocolate in the recipe.
-     *
-     * @param chocolate
-     *            The amtChocolate to set.
-     */
-    public void setChocolate ( final Integer chocolate ) {
-        this.chocolate = chocolate;
-    }
-
-    /**
-     * Returns amount of coffee in the recipe.
-     *
-     * @return Returns the amtCoffee.
-     */
-    public Integer getCoffee () {
-        return coffee;
-    }
-
-    /**
-     * Sets the amount of coffee in the recipe.
-     *
-     * @param coffee
-     *            The amtCoffee to set.
-     */
-    public void setCoffee ( final Integer coffee ) {
-        this.coffee = coffee;
-    }
-
-    /**
-     * Returns amount of milk in the recipe.
-     *
-     * @return Returns the amtMilk.
-     */
-    public Integer getMilk () {
-        return milk;
-    }
-
-    /**
-     * Sets the amount of milk in the recipe.
-     *
-     * @param milk
-     *            The amtMilk to set.
-     */
-    public void setMilk ( final Integer milk ) {
-        this.milk = milk;
-    }
-
-    /**
-     * Returns amount of sugar in the recipe.
-     *
-     * @return Returns the amtSugar.
-     */
-    public Integer getSugar () {
-        return sugar;
-    }
-
-    /**
-     * Sets the amount of sugar in the recipe.
-     *
-     * @param sugar
-     *            The amtSugar to set.
-     */
-    public void setSugar ( final Integer sugar ) {
-        this.sugar = sugar;
     }
 
     /**
@@ -191,6 +109,25 @@ public class Recipe {
      */
     public void setPrice ( final Integer price ) {
         this.price = price;
+    }
+
+    /**
+     * Adds an ingredient to the list of ingredients
+     *
+     * @param ingredient
+     *            Ingredient to be added
+     */
+    public void addIngredient ( final Ingredient ingredient ) {
+        ingredients.add( ingredient );
+    }
+
+    /**
+     * Returns the list of ingredients
+     *
+     * @return List of ingredients
+     */
+    public List<Ingredient> getIngredients () {
+        return ingredients;
     }
 
 }
