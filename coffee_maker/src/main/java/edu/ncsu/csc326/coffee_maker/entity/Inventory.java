@@ -3,10 +3,16 @@ package edu.ncsu.csc326.coffee_maker.entity;
 import java.util.HashMap;
 import java.util.Map; // For the inventory HashMaps.
 
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.MapKeyColumn;
+import jakarta.persistence.Table;
 
 /**
  * Inventory for the coffee maker. Inventory is a Data Access Object (DAO) is
@@ -14,14 +20,18 @@ import jakarta.persistence.Id;
  * the methods for database CRUD operations.
  */
 @Entity
+@Table ( name = "inventory" )
 public class Inventory {
 
-    /** id for inventory entry */
     @Id
     @GeneratedValue ( strategy = GenerationType.IDENTITY )
     private Long                 id;
 
-    private Map<String, Integer> inventoryMap;
+    @ElementCollection
+    @CollectionTable ( name = "inventory_items", joinColumns = @JoinColumn ( name = "inventory_id" ) )
+    @MapKeyColumn ( name = "ingredient_name" )
+    @Column ( name = "quantity" )
+    private Map<String, Integer> inventoryMap = new HashMap<>();
 
     /**
      * Empty constructor for Hibernate
@@ -37,10 +47,10 @@ public class Inventory {
      * @param id
      *            inventory's id
      */
-    public Inventory ( final Long id ) {
+    public Inventory ( final Long id, final Map<String, Integer> inventoryMap ) {
         super();
         this.id = id;
-        this.inventoryMap = new HashMap<>();
+        this.inventoryMap = inventoryMap != null ? new HashMap<>( inventoryMap ) : new HashMap<>();
     }
 
     /**

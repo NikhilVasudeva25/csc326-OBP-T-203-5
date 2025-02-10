@@ -80,7 +80,7 @@ public class InventoryServiceImpl implements InventoryService {
             // If name is in currInventory it will put with the current amount +
             // amount
             // Otherwise it will put with 0 + amount
-            currInventory.put( name, ( currInventory.getOrDefault( ingredient, 0 ) + amount ) );
+            currInventory.put( name, ( currInventory.getOrDefault( name, 0 ) + amount ) );
         }
 
         inventory.setInventory( currInventory );

@@ -29,7 +29,7 @@ public class InventoryMapper {
      * @return Inventory entity
      */
     public static Inventory mapToInventory ( final InventoryDto inventoryDto ) {
-        return new Inventory( inventoryDto.getId() );
+        return new Inventory( inventoryDto.getId(), inventoryDto.getInventory() );
 
     }
 }
