@@ -20,36 +20,36 @@ import edu.ncsu.csc326.coffee_maker.services.InventoryService;
 @RestController
 @RequestMapping("/api/inventory")
 public class InventoryController {
-	
-	/**
-	 * Connection to inventory service for manipulating the Inventory model.
-	 */
-	@Autowired
-	private InventoryService inventoryService;
-	
-	 /**
+    
+    /**
+     * Connection to inventory service for manipulating the Inventory model.
+     */
+    @Autowired
+    private InventoryService inventoryService;
+    
+     /**
      * REST API endpoint to provide GET access to the CoffeeMaker's singleton
      * Inventory. 
      *
      * @return response to the request
      */
-	@GetMapping
-	public ResponseEntity<InventoryDto> getInventory() {
-		InventoryDto inventoryDto = inventoryService.getInventory();
-		return ResponseEntity.ok(inventoryDto);
-	}
-	
-	/**
-	 * REST API endpoint to provide update access to the CoffeeMaker's singleton
-	 * Inventory.
+    @GetMapping
+    public ResponseEntity<InventoryDto> getInventory() {
+        InventoryDto inventoryDto = inventoryService.getInventory();
+        return ResponseEntity.ok(inventoryDto);
+    }
+    
+    /**
+     * REST API endpoint to provide update access to the CoffeeMaker's singleton
+     * Inventory.
      * @param inventory
      *            amounts to add to inventory
      * @return response to the request
-	 */
-	@PutMapping
-	public ResponseEntity<InventoryDto> updateInventory(@RequestBody InventoryDto inventoryDto) {
-		InventoryDto savedInventoryDto = inventoryService.updateInventory(inventoryDto);
-		return ResponseEntity.ok(savedInventoryDto);
-	}
+     */
+    @PutMapping
+    public ResponseEntity<InventoryDto> updateInventory(@RequestBody InventoryDto inventoryDto) {
+        InventoryDto savedInventoryDto = inventoryService.updateInventory(inventoryDto);
+        return ResponseEntity.ok(savedInventoryDto);
+    }
 
 }
