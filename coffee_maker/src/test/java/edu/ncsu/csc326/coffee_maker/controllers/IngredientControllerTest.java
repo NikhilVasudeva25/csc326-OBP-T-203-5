@@ -14,7 +14,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import edu.ncsu.csc326.coffee_maker.TestUtils;
 import edu.ncsu.csc326.coffee_maker.dto.IngredientDto;
-import edu.ncsu.csc326.coffee_maker.entity.enums.IngredientType;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -27,12 +26,13 @@ public class IngredientControllerTest {
     @Test
     @Transactional
     void testCreateIngredient () throws Exception {
-        final IngredientDto ingredient1 = new IngredientDto( IngredientType.COFFEE, 5 );
+        final IngredientDto ingredient1 = new IngredientDto( "Coffee", 5 );
 
         mvc.perform( post( "/api/ingredients" ).contentType( MediaType.APPLICATION_JSON )
                 .content( TestUtils.asJsonString( ingredient1 ) ).accept( MediaType.APPLICATION_JSON ) )
                 .andExpect( status().isOk() ).andExpect( jsonPath( "$.amount" ).value( "5" ) )
-                .andExpect( jsonPath( "$.ingredientType" ).value( "COFFEE" ) );
+
+                .andExpect( jsonPath( "$.name" ).value( "Coffee" ) );
     }
 
 }

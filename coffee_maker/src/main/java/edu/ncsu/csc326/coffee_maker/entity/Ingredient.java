@@ -1,9 +1,6 @@
 package edu.ncsu.csc326.coffee_maker.entity;
 
-import edu.ncsu.csc326.coffee_maker.entity.enums.IngredientType;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -19,12 +16,11 @@ public class Ingredient {
     /** id for ingredient entry */
     @Id
     @GeneratedValue ( strategy = GenerationType.IDENTITY )
-    long           id;
+    long   id;
     /** ingredient type */
-    @Enumerated ( EnumType.STRING )
-    IngredientType ingredientType;
+    String name;
     /** amount of ingredient */
-    int            amount;
+    int    amount;
 
     /**
      * Empty constructor for Hibernate
@@ -42,9 +38,10 @@ public class Ingredient {
      * @param amount
      *            Amount of ingredient
      */
-    public Ingredient ( final IngredientType ingredient, final int amount ) {
+
+    public Ingredient ( final String name, final int amount ) {
         super();
-        setIngredientType( ingredient );
+        setName( name );
         setAmount( amount );
     }
 
@@ -72,8 +69,8 @@ public class Ingredient {
      *
      * @return ingredient type
      */
-    public IngredientType getIngredientType () {
-        return ingredientType;
+    public String getName () {
+        return name;
     }
 
     /**
@@ -82,8 +79,8 @@ public class Ingredient {
      * @param ingredientType
      *            Type of ingredient
      */
-    public void setIngredientType ( final IngredientType ingredient ) {
-        this.ingredientType = ingredient;
+    public void setName ( final String name ) {
+        this.name = name;
     }
 
     /**
@@ -103,6 +100,21 @@ public class Ingredient {
      */
     public void setAmount ( final int amount ) {
         this.amount = amount;
+    }
+
+    /**
+     * Method that compares to ingredients for the same name. Returns -1 if the
+     * two ingredients have the same name and 1 if the names are different.
+     *
+     * @param ingredient
+     *            Ingredient to be compared against
+     * @return 1 if the ingredients names are different, -1 otherwise.
+     */
+    public int compareTo ( final Ingredient ingredient ) {
+        if ( this.name.equalsIgnoreCase( ingredient.getName() ) ) {
+            return -1;
+        }
+        return 1;
     }
 
 }

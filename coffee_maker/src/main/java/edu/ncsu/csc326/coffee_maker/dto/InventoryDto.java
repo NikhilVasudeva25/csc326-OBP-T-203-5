@@ -7,7 +7,6 @@ import java.util.Map; // For the inventory Map.
  * will serve as the response in the REST API.
  */
 public class InventoryDto {
-
     /** id for inventory entry */
     private Long                 id;
 

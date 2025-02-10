@@ -7,40 +7,28 @@ import edu.ncsu.csc326.coffee_maker.entity.Recipe;
  * Converts between RecipeDto and Recipe entity
  */
 public class RecipeMapper {
-	
-	/**
-	 * Converts a Recipe entity to RecipeDto
-	 * @param recipe Recipe to convert
-	 * @return RecipeDto object
-	 */
-	public static RecipeDto mapToRecipeDto(Recipe recipe) {
-		return new RecipeDto (
-				recipe.getId(),
-				recipe.getName(),
-				recipe.getPrice(),
-				recipe.getCoffee(),
-				recipe.getMilk(),
-				recipe.getSugar(),
-				recipe.getChocolate()
-		);
-				
-	}
 
-	/**
-	 * Converts a RecipeDto object to a Recipe entity.
-	 * @param recipeDto RecipeDto to convert
-	 * @return Recipe entity
-	 */
-	public static Recipe mapToRecipe(RecipeDto recipeDto) {
-		return new Recipe (
-				recipeDto.getId(),
-				recipeDto.getName(),
-				recipeDto.getPrice(),
-				recipeDto.getCoffee(),
-				recipeDto.getMilk(),
-				recipeDto.getSugar(),
-				recipeDto.getChocolate()
-		);
-	}
-	
+    public static RecipeDto mapToRecipeDto ( final Recipe recipe ) {
+        final RecipeDto r = new RecipeDto( recipe.getId(), recipe.getName(), recipe.getPrice() );
+        for ( int i = 0; i < recipe.getIngredients().size(); i++ ) {
+            r.addIngredient( recipe.getIngredients().get( i ) );
+        }
+        return r;
+    }
+
+    /**
+     * Converts a RecipeDto object to a Recipe entity.
+     *
+     * @param recipeDto
+     *            RecipeDto to convert
+     * @return Recipe entity
+     */
+    public static Recipe mapToRecipe ( final RecipeDto recipeDto ) {
+        final Recipe r = new Recipe( recipeDto.getId(), recipeDto.getName(), recipeDto.getPrice() );
+        for ( int i = 0; i < recipeDto.getIngredients().size(); i++ ) {
+            r.addIngredient( recipeDto.getIngredients().get( i ) );
+        }
+        return r;
+    }
+
 }

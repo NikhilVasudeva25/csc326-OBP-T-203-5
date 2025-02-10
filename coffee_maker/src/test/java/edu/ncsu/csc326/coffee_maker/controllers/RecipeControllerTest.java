@@ -58,14 +58,12 @@ public class RecipeControllerTest {
     @Test
     @Transactional
     public void testCreateRecipe () throws Exception {
-        final RecipeDto recipeDto = new RecipeDto( 0L, "Mocha", 200, 2, 1, 1, 3 );
+        final RecipeDto recipeDto = new RecipeDto( 0L, "Mocha", 200 );
 
         mvc.perform( post( "/api/recipes" ).contentType( MediaType.APPLICATION_JSON )
                 .content( TestUtils.asJsonString( recipeDto ) ).accept( MediaType.APPLICATION_JSON ) )
                 .andExpect( status().isOk() ).andExpect( jsonPath( "$.name" ).value( "Mocha" ) )
-                .andExpect( jsonPath( "$.price" ).value( "200" ) ).andExpect( jsonPath( "$.coffee" ).value( "2" ) )
-                .andExpect( jsonPath( "$.milk" ).value( "1" ) ).andExpect( jsonPath( "$.sugar" ).value( "1" ) )
-                .andExpect( jsonPath( "$.chocolate" ).value( "3" ) );
+                .andExpect( jsonPath( "$.price" ).value( "200" ) );
 
         final String recipe = mvc.perform( get( "/api/recipes" ) ).andDo( print() ).andExpect( status().isOk() )
                 .andReturn().getResponse().getContentAsString();
@@ -79,15 +77,13 @@ public class RecipeControllerTest {
                 .andReturn().getResponse().getContentAsString();
         assertFalse( recipe.contains( "Mocha" ) );
 
-        final RecipeDto recipeDto = new RecipeDto( 0L, "Mocha", 200, 2, 1, 1, 3 );
+        final RecipeDto recipeDto = new RecipeDto( 0L, "Mocha", 200 );
 
         final ResultActions result = mvc
                 .perform( post( "/api/recipes" ).contentType( MediaType.APPLICATION_JSON )
                         .content( TestUtils.asJsonString( recipeDto ) ).accept( MediaType.APPLICATION_JSON ) )
                 .andExpect( status().isOk() ).andExpect( jsonPath( "$.name" ).value( "Mocha" ) )
-                .andExpect( jsonPath( "$.price" ).value( "200" ) ).andExpect( jsonPath( "$.coffee" ).value( "2" ) )
-                .andExpect( jsonPath( "$.milk" ).value( "1" ) ).andExpect( jsonPath( "$.sugar" ).value( "1" ) )
-                .andExpect( jsonPath( "$.chocolate" ).value( "3" ) );
+                .andExpect( jsonPath( "$.price" ).value( "200" ) );
 
         final String resultStr = result.andReturn().getResponse().getContentAsString();
         final String id = resultStr.substring( ( resultStr.indexOf( ":" ) + 1 ), resultStr.indexOf( "," ) );
@@ -105,15 +101,13 @@ public class RecipeControllerTest {
     @Test
     @Transactional
     public void testGetRecipe () throws Exception {
-        final RecipeDto recipeDto = new RecipeDto( 0L, "Mocha", 200, 2, 1, 1, 3 );
+        final RecipeDto recipeDto = new RecipeDto( 0L, "Mocha", 200 );
 
         final ResultActions result = mvc
                 .perform( post( "/api/recipes" ).contentType( MediaType.APPLICATION_JSON )
                         .content( TestUtils.asJsonString( recipeDto ) ).accept( MediaType.APPLICATION_JSON ) )
                 .andExpect( status().isOk() ).andExpect( jsonPath( "$.name" ).value( "Mocha" ) )
-                .andExpect( jsonPath( "$.price" ).value( "200" ) ).andExpect( jsonPath( "$.coffee" ).value( "2" ) )
-                .andExpect( jsonPath( "$.milk" ).value( "1" ) ).andExpect( jsonPath( "$.sugar" ).value( "1" ) )
-                .andExpect( jsonPath( "$.chocolate" ).value( "3" ) );
+                .andExpect( jsonPath( "$.price" ).value( "200" ) );
 
         final String resultStr = result.andReturn().getResponse().getContentAsString();
         final String name = resultStr.substring( ( resultStr.indexOf( "name" ) + 7 ), resultStr.indexOf( "\"," ) );

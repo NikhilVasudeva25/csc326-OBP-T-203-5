@@ -1,8 +1,6 @@
 package edu.ncsu.csc326.coffee_maker.dto;
 
-import edu.ncsu.csc326.coffee_maker.entity.enums.IngredientType;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
+import edu.ncsu.csc326.coffee_maker.entity.Ingredient;
 
 /**
  * Used to transfer Ingredient data between the client and server. This class
@@ -11,12 +9,11 @@ import jakarta.persistence.Enumerated;
 public class IngredientDto {
 
     /** id for ingredient entry */
-    long           id;
-    /** ingredient type */
-    @Enumerated ( EnumType.STRING )
-    IngredientType ingredientType;
+    long   id;
+    /** ingredient name */
+    String name;
     /** the amount of the ingredient used in a recipe */
-    int            amount;
+    int    amount;
 
     /**
      * Default IngredientDto constructor.
@@ -34,9 +31,9 @@ public class IngredientDto {
      * @param amount
      *            Amount of ingredient used when making a recipe
      */
-    public IngredientDto ( final IngredientType ingredient, final int amount ) {
+    public IngredientDto ( final String name, final int amount ) {
         super();
-        setIngredientType( ingredient );
+        setName( name );
         setAmount( amount );
     }
 
@@ -60,22 +57,22 @@ public class IngredientDto {
     }
 
     /**
-     * Gets the ingredient type
+     * Gets the ingredient name
      *
-     * @return ingredient type
+     * @return ingredient name
      */
-    public IngredientType getIngredientType () {
-        return ingredientType;
+    public String getName () {
+        return name;
     }
 
     /**
-     * Sets the ingredient type
+     * Sets the ingredient name
      *
-     * @param ingredientType
-     *            Type of ingredient
+     * @param name
+     *            Name of ingredient
      */
-    public void setIngredientType ( final IngredientType ingredientType ) {
-        this.ingredientType = ingredientType;
+    public void setName ( final String name ) {
+        this.name = name;
     }
 
     /**
@@ -95,6 +92,21 @@ public class IngredientDto {
      */
     public void setAmount ( final int amount ) {
         this.amount = amount;
+    }
+
+    /**
+     * Method that compares to ingredients for the same name. Returns -1 if the
+     * two ingredients have the same name and 1 if the names are different.
+     *
+     * @param ingredient
+     *            Ingredient to be compared against
+     * @return 1 if the ingredients names are different, -1 otherwise.
+     */
+    public int compareTo ( final Ingredient ingredient ) {
+        if ( this.name.equalsIgnoreCase( ingredient.getName() ) ) {
+            return -1;
+        }
+        return 1;
     }
 
 }

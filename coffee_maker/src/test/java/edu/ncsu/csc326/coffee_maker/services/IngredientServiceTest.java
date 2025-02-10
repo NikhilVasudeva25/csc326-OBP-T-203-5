@@ -10,7 +10,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
 import edu.ncsu.csc326.coffee_maker.dto.IngredientDto;
-import edu.ncsu.csc326.coffee_maker.entity.enums.IngredientType;
 
 /**
  * Tests IngredientServiceImpl.
@@ -37,17 +36,16 @@ public class IngredientServiceTest {
     @Transactional
     public void testCreateIngredient () {
 
-        final IngredientDto ingredient1 = new IngredientDto( IngredientType.COFFEE, 5 );
+
+        final IngredientDto ingredient1 = new IngredientDto( "Coffee", 5 );
 
         final IngredientDto createdIngredient1 = ingredientService.createIngredient( ingredient1 );
-        assertAll( "Ingredient contents",
-                () -> assertEquals( IngredientType.COFFEE, createdIngredient1.getIngredientType() ),
+        assertAll( "Ingredient contents", () -> assertEquals( "Coffee", createdIngredient1.getName() ),
                 () -> assertEquals( 5, createdIngredient1.getAmount() ) );
 
-        final IngredientDto ingredient2 = new IngredientDto( IngredientType.PUMPKIN_SPICE, 10 );
+        final IngredientDto ingredient2 = new IngredientDto( "Pumpkin Spice", 10 );
         final IngredientDto createdIngredient2 = ingredientService.createIngredient( ingredient2 );
-        assertAll( "Ingredient contents",
-                () -> assertEquals( IngredientType.PUMPKIN_SPICE, createdIngredient2.getIngredientType() ),
+        assertAll( "Ingredient contents", () -> assertEquals( "Pumpkin Spice", createdIngredient2.getName() ),
                 () -> assertEquals( 10, createdIngredient2.getAmount() ) );
     }
 
@@ -55,19 +53,18 @@ public class IngredientServiceTest {
     @Transactional
     public void testGetIngredientById () {
 
-        final IngredientDto ingredient1 = new IngredientDto( IngredientType.COFFEE, 5 );
+
+        final IngredientDto ingredient1 = new IngredientDto( "Coffee", 5 );
 
         final IngredientDto createdIngredient1 = ingredientService.createIngredient( ingredient1 );
         final IngredientDto fetchedIngredient1 = ingredientService.getIngredientById( createdIngredient1.getId() );
-        assertAll( "Ingredient contents",
-                () -> assertEquals( IngredientType.COFFEE, fetchedIngredient1.getIngredientType() ),
+        assertAll( "Ingredient contents", () -> assertEquals( "Coffee", fetchedIngredient1.getName() ),
                 () -> assertEquals( 5, fetchedIngredient1.getAmount() ) );
 
-        final IngredientDto ingredient2 = new IngredientDto( IngredientType.PUMPKIN_SPICE, 10 );
+        final IngredientDto ingredient2 = new IngredientDto( "Pumpkin Spice", 10 );
         final IngredientDto createdIngredient2 = ingredientService.createIngredient( ingredient2 );
         final IngredientDto fetchedIngredient2 = ingredientService.getIngredientById( createdIngredient2.getId() );
-        assertAll( "Ingredient contents",
-                () -> assertEquals( IngredientType.PUMPKIN_SPICE, fetchedIngredient2.getIngredientType() ),
+        assertAll( "Ingredient contents", () -> assertEquals( "Pumpkin Spice", fetchedIngredient2.getName() ),
                 () -> assertEquals( 10, fetchedIngredient2.getAmount() ) );
     }
 
