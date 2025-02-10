@@ -3,6 +3,9 @@ package edu.ncsu.csc326.coffee_maker.services;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,64 +21,84 @@ import jakarta.persistence.Query;
  */
 @SpringBootTest
 public class InventoryServiceTest {
-	
-	/** Reference to InventoryService (and InventoryServiceImpl). */
-	@Autowired
-	private InventoryService inventoryService;
-	
-	/** Reference to EntityManager */
-	@Autowired
-	private EntityManager entityManager;
-	
-	/**
-	 * Sets up the test case.  We assume only one inventory row. Because inventory is
-	 * treated as a singleton (only one row), we must truncate for 
-	 * auto increment on the id to work correctly.
-	 * @throws java.lang.Exception if error
-	 */
-	@BeforeEach
-	public void setUp() throws Exception {
-		Query query = entityManager.createNativeQuery("TRUNCATE TABLE inventory");
-		query.executeUpdate();
-	}
-	
-	/**
-	 * Tests InventoryService.createInventory().
-	 */
-	@Test
-	@Transactional
-	public void testCreateInventory() {
-		InventoryDto inventoryDto = new InventoryDto(1L, 5, 9, 14, 23);
-		
-		InventoryDto createdInventoryDto = inventoryService.createInventory(inventoryDto);
-		//Check contents of returned InventoryDto
-		assertAll("InventoryDto contents",
-				() -> assertEquals(1L, createdInventoryDto.getId()),
-				() -> assertEquals(5, createdInventoryDto.getCoffee()),
-				() -> assertEquals(9, createdInventoryDto.getMilk()),
-				() -> assertEquals(14, createdInventoryDto.getSugar()),
-				() -> assertEquals(23, createdInventoryDto.getChocolate()));
-	}
-	
-	/**
-	 * Tests InventoryService.updateInventory()
-	 */
-	@Test
-	@Transactional
-	public void testUpdateInventory() {
-		InventoryDto inventoryDto = inventoryService.getInventory();
-		
-		inventoryDto.setCoffee(35);
-		inventoryDto.setMilk(17);
-		inventoryDto.setSugar(12);
-		inventoryDto.setChocolate(14);
-		
-		InventoryDto updatedInventoryDto = inventoryService.updateInventory(inventoryDto);
-		assertAll("InventoryDto contents",
-				() -> assertEquals(1L, updatedInventoryDto.getId()),
-				() -> assertEquals(35, updatedInventoryDto.getCoffee()),
-				() -> assertEquals(17, updatedInventoryDto.getMilk()),
-				() -> assertEquals(12, updatedInventoryDto.getSugar()),
-				() -> assertEquals(14, updatedInventoryDto.getChocolate()));
-	}
+
+    /** Reference to InventoryService (and InventoryServiceImpl). */
+    @Autowired
+    private InventoryService inventoryService;
+
+    /** Reference to EntityManager */
+    @Autowired
+    private EntityManager    entityManager;
+
+    /**
+     * Sets up the test case. We assume only one inventory row. Because
+     * inventory is treated as a singleton (only one row), we must truncate for
+     * auto increment on the id to work correctly.
+     *
+     * @throws java.lang.Exception
+     *             if error
+     */
+    @BeforeEach
+    public void setUp () throws Exception {
+        final Query query = entityManager.createNativeQuery( "DELETE FROM inventory" );
+        query.executeUpdate();
+    }
+
+    /**
+     * Tests InventoryService.createInventory().
+     */
+    @Test
+    @Transactional
+    public void testCreateInventory () {
+        final Map<String, Integer> ingredients = new HashMap<>();
+        ingredients.put( "coffee", 5 );
+        ingredients.put( "milk", 9 );
+        ingredients.put( "sugar", 14 );
+        ingredients.put( "chocolate", 23 );
+
+        final InventoryDto inventoryDto = new InventoryDto( null, ingredients );
+
+        final InventoryDto createdInventoryDto = inventoryService.createInventory( inventoryDto );
+
+        // Check contents of returned InventoryDto
+        assertAll( "InventoryDto contents", () -> assertEquals( 5, createdInventoryDto.getInventory().get( "coffee" ) ),
+                () -> assertEquals( 9, createdInventoryDto.getInventory().get( "milk" ) ),
+                () -> assertEquals( 14, createdInventoryDto.getInventory().get( "sugar" ) ),
+                () -> assertEquals( 23, createdInventoryDto.getInventory().get( "chocolate" ) ) );
+    }
+
+    /**
+     * Tests InventoryService.updateInventory()
+     */
+    @Test
+    @Transactional
+    public void testUpdateInventory () {
+        // Ensure there is an inventory entry
+        InventoryDto inventoryDto = inventoryService.getInventory();
+        if ( inventoryDto.getInventory() == null || inventoryDto.getInventory().isEmpty() ) {
+            final Map<String, Integer> initialIngredients = new HashMap<>();
+            initialIngredients.put( "coffee", 10 );
+            initialIngredients.put( "milk", 10 );
+            initialIngredients.put( "sugar", 10 );
+            initialIngredients.put( "chocolate", 10 );
+            inventoryDto = inventoryService.createInventory( new InventoryDto( null, initialIngredients ) );
+        }
+
+        // Modify inventory values
+        final Map<String, Integer> updatedIngredients = new HashMap<>( inventoryDto.getInventory() );
+        updatedIngredients.put( "coffee", 35 );
+        updatedIngredients.put( "milk", 17 );
+        updatedIngredients.put( "sugar", 12 );
+        updatedIngredients.put( "chocolate", 14 );
+
+        inventoryDto.setInventory( updatedIngredients );
+
+        final InventoryDto updatedInventoryDto = inventoryService.updateInventory( inventoryDto );
+
+        assertAll( "Updated InventoryDto contents",
+                () -> assertEquals( 35, updatedInventoryDto.getInventory().get( "coffee" ) ),
+                () -> assertEquals( 17, updatedInventoryDto.getInventory().get( "milk" ) ),
+                () -> assertEquals( 12, updatedInventoryDto.getInventory().get( "sugar" ) ),
+                () -> assertEquals( 14, updatedInventoryDto.getInventory().get( "chocolate" ) ) );
+    }
 }
