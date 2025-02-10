@@ -117,6 +117,7 @@ public class RecipeServiceImpl implements RecipeService {
 
         recipe.setName( recipeDto.getName() );
         recipe.setPrice( recipe.getPrice() );
+        recipe.setIngredients( recipeDto.getIngredients() );
 
         final Recipe savedRecipe = recipeRepository.save( recipe );
 

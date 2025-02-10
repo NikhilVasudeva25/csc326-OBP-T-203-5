@@ -118,6 +118,14 @@ public class Recipe {
      *            Ingredient to be added
      */
     public void addIngredient ( final Ingredient ingredient ) {
+        for ( final Ingredient i : ingredients ) {
+            if ( i.compareTo( ingredient ) == -1 ) {
+                throw new IllegalArgumentException( "Ingredient already exists in the Recipe" );
+            }
+        }
+        if ( ingredient.getAmount() < 0 ) {
+            throw new IllegalArgumentException( "Ingredient amount must be a positive integer." );
+        }
         ingredients.add( ingredient );
     }
 
@@ -128,6 +136,23 @@ public class Recipe {
      */
     public List<Ingredient> getIngredients () {
         return ingredients;
+    }
+
+    /**
+     * Updates the Recipe's ingredients after ingredients have been
+     * removed/added to the Recipe
+     *
+     * @param newIngredients
+     *            List of new ingredients
+     */
+    public void setIngredients ( final List<Ingredient> newIngredients ) {
+        if ( newIngredients.isEmpty() ) {
+            throw new IllegalArgumentException( "Recipe needs at least one ingredient." );
+        }
+        ingredients.clear();
+        for ( final Ingredient i : newIngredients ) {
+            ingredients.add( i );
+        }
     }
 
 }

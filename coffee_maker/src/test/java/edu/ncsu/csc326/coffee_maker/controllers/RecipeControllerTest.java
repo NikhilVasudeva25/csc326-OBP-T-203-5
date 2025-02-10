@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import edu.ncsu.csc326.coffee_maker.TestUtils;
 import edu.ncsu.csc326.coffee_maker.dto.RecipeDto;
+import edu.ncsu.csc326.coffee_maker.entity.Ingredient;
 import edu.ncsu.csc326.coffee_maker.repositories.RecipeRepository;
 
 @SpringBootTest
@@ -59,6 +60,7 @@ public class RecipeControllerTest {
     @Transactional
     public void testCreateRecipe () throws Exception {
         final RecipeDto recipeDto = new RecipeDto( 0L, "Mocha", 200 );
+        recipeDto.addIngredient( new Ingredient( "Coffee", 5 ) );
 
         mvc.perform( post( "/api/recipes" ).contentType( MediaType.APPLICATION_JSON )
                 .content( TestUtils.asJsonString( recipeDto ) ).accept( MediaType.APPLICATION_JSON ) )
@@ -78,6 +80,8 @@ public class RecipeControllerTest {
         assertFalse( recipe.contains( "Mocha" ) );
 
         final RecipeDto recipeDto = new RecipeDto( 0L, "Mocha", 200 );
+        recipeDto.addIngredient( new Ingredient( "Coffee", 5 ) );
+        recipeDto.addIngredient( new Ingredient( "Caramel", 6 ) );
 
         final ResultActions result = mvc
                 .perform( post( "/api/recipes" ).contentType( MediaType.APPLICATION_JSON )
@@ -102,6 +106,8 @@ public class RecipeControllerTest {
     @Transactional
     public void testGetRecipe () throws Exception {
         final RecipeDto recipeDto = new RecipeDto( 0L, "Mocha", 200 );
+        recipeDto.addIngredient( new Ingredient( "Coffee", 5 ) );
+        recipeDto.addIngredient( new Ingredient( "Caramel", 6 ) );
 
         final ResultActions result = mvc
                 .perform( post( "/api/recipes" ).contentType( MediaType.APPLICATION_JSON )
