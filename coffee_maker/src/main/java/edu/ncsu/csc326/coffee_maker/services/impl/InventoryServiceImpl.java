@@ -64,10 +64,10 @@ public class InventoryServiceImpl implements InventoryService {
      */
     @Override
     public InventoryDto updateInventory ( final InventoryDto inventoryDto ) {
-        final Inventory inventory = inventoryRepository.findById( 1L ).orElseThrow(
-                () -> new ResourceNotFoundException( "Inventory does not exist with id of " + inventoryDto.getId() ) );
 
-        // Get current inventory map
+        final Inventory inventory = inventoryRepository.findAll().stream().findFirst()
+                .orElseThrow( () -> new ResourceNotFoundException( "No inventory exists" ) );
+
         final Map<String, Integer> currInventory = inventory.getInventory();
         final Map<String, Integer> updatedInventory = inventoryDto.getInventory();
 
