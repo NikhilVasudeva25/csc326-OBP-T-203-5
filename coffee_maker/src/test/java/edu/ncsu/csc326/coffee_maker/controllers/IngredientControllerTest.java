@@ -31,6 +31,7 @@ public class IngredientControllerTest {
         mvc.perform( post( "/api/ingredients" ).contentType( MediaType.APPLICATION_JSON )
                 .content( TestUtils.asJsonString( ingredient1 ) ).accept( MediaType.APPLICATION_JSON ) )
                 .andExpect( status().isOk() ).andExpect( jsonPath( "$.amount" ).value( "5" ) )
+
                 .andExpect( jsonPath( "$.name" ).value( "Coffee" ) );
     }
 

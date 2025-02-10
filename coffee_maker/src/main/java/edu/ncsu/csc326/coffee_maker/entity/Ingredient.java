@@ -38,6 +38,7 @@ public class Ingredient {
      * @param amount
      *            Amount of ingredient
      */
+
     public Ingredient ( final String name, final int amount ) {
         super();
         setName( name );

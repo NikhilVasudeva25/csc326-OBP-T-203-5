@@ -16,8 +16,8 @@ public class InventoryMapper {
      * @return InventoryDto object
      */
     public static InventoryDto mapToInventoryDto ( final Inventory inventory ) {
-        return new InventoryDto( inventory.getId(), inventory.getCoffee(), inventory.getMilk(), inventory.getSugar(),
-                inventory.getChocolate() );
+        final InventoryDto in = new InventoryDto( inventory.getId(), inventory.getInventory() );
+        return in;
 
     }
 
@@ -29,8 +29,7 @@ public class InventoryMapper {
      * @return Inventory entity
      */
     public static Inventory mapToInventory ( final InventoryDto inventoryDto ) {
-        return new Inventory( inventoryDto.getId(), inventoryDto.getCoffee(), inventoryDto.getMilk(),
-                inventoryDto.getSugar(), inventoryDto.getChocolate() );
+        return new Inventory( inventoryDto.getId(), inventoryDto.getInventory() );
 
     }
 }

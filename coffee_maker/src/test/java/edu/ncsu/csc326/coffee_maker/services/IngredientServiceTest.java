@@ -36,6 +36,7 @@ public class IngredientServiceTest {
     @Transactional
     public void testCreateIngredient () {
 
+
         final IngredientDto ingredient1 = new IngredientDto( "Coffee", 5 );
 
         final IngredientDto createdIngredient1 = ingredientService.createIngredient( ingredient1 );
@@ -51,6 +52,7 @@ public class IngredientServiceTest {
     @Test
     @Transactional
     public void testGetIngredientById () {
+
 
         final IngredientDto ingredient1 = new IngredientDto( "Coffee", 5 );
 

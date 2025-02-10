@@ -37,6 +37,7 @@ class IngredientRepositoryTest {
     public void setUp () throws Exception {
         ingredientRepository.deleteAll();
 
+
         final Ingredient ingredient1 = new Ingredient( "Coffee", 5 );
         final Ingredient ingredient2 = new Ingredient( "Pumpkin Spice", 10 );
 
@@ -51,6 +52,7 @@ class IngredientRepositoryTest {
     public void testAddIngredients () {
         final Ingredient i1 = ingredientRepository.findById( ingredient1Id ).get();
         assertAll( "Ingredient contents", () -> assertEquals( ingredient1Id, i1.getId() ),
+
                 () -> assertEquals( "Coffee", i1.getName() ), () -> assertEquals( 5, i1.getAmount() ) );
 
         final Ingredient i2 = ingredientRepository.findById( ingredient2Id ).get();

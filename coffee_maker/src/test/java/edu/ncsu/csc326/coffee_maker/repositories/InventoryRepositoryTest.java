@@ -1,6 +1,10 @@
 package edu.ncsu.csc326.coffee_maker.repositories;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.util.HashMap;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -10,75 +14,117 @@ import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabas
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 
+import edu.ncsu.csc326.coffee_maker.dto.InventoryDto;
 import edu.ncsu.csc326.coffee_maker.entity.Inventory;
+import edu.ncsu.csc326.coffee_maker.mapper.InventoryMapper;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.Query;
+import jakarta.transaction.Transactional;
 
 /**
- * Tests InventoryRepository.  Uses the real database - not an embedded one.
+ * Tests InventoryRepository. Uses the real database - not an embedded one.
  */
 @DataJpaTest
-@AutoConfigureTestDatabase(replace = Replace.NONE)
+@AutoConfigureTestDatabase ( replace = Replace.NONE )
+@Transactional
 public class InventoryRepositoryTest {
-	
-	/** Reference to inventory repository */
-	@Autowired
-	private InventoryRepository inventoryRepository;
-	
-	/** Reference to EntityManager */
-	@Autowired
-	private TestEntityManager testEntityManager;
-	
-	/** Reference to inventory */
-	private Inventory inventory;
 
-	/**
-	 * Sets up the test case.  We assume only one inventory row.
-	 * @throws java.lang.Exception if error
-	 */
-	@BeforeEach
-	public void setUp() throws Exception {
-		EntityManager entityManager = testEntityManager.getEntityManager();
-		Query query = entityManager.createNativeQuery("TRUNCATE TABLE inventory");
-		query.executeUpdate();
-		
-		//Make sure that Inventory always has an id of 1L.
-		inventory = new Inventory(1L, 20, 14, 32, 10);
-		inventoryRepository.save(inventory);
-	}
+    /** Reference to inventory repository */
+    @Autowired
+    private InventoryRepository inventoryRepository;
 
+    /** Reference to EntityManager */
+    @Autowired
+    private TestEntityManager   testEntityManager;
 
-	/**
-	 * Test saving the inventory and retrieving from the repository.
-	 */
-	@Test
-	public void testSaveAndGetInventory() {
-		Inventory fetchedInventory = inventoryRepository.findById(1L).get();
-		assertAll("Inventory contents",
-				() -> assertEquals(1L, fetchedInventory.getId()),
-				() -> assertEquals(20, fetchedInventory.getCoffee()),
-				() -> assertEquals(14, fetchedInventory.getMilk()),
-				() -> assertEquals(32, fetchedInventory.getSugar()),
-				() -> assertEquals(10, fetchedInventory.getChocolate()));
-	}
-	
-	/**
-	 * Tests updating the inventory
-	 */
-	@Test
-	public void testUpdateInventory() {
-		Inventory fetchedInventory = inventoryRepository.findById(1L).get();
-		fetchedInventory.setCoffee(13);
-		fetchedInventory.setMilk(14);
-		fetchedInventory.setSugar(27);
-		fetchedInventory.setChocolate(23);
-		
-		Inventory updatedInventory = inventoryRepository.save(fetchedInventory);
-		assertAll("Inventory contents",
-				() -> assertEquals(1L, updatedInventory.getId()),
-				() -> assertEquals(13, updatedInventory.getCoffee()),
-				() -> assertEquals(14, updatedInventory.getMilk()),
-				() -> assertEquals(27, updatedInventory.getSugar()),
-				() -> assertEquals(23, updatedInventory.getChocolate()));
-	}
+    /** Reference to inventory */
+    private Inventory           inventory;
+
+    /**
+     * Sets up the test case. We assume only one inventory row.
+     *
+     * @throws java.lang.Exception
+     *             if error
+     */
+    @BeforeEach
+    public void setUp () {
+        final EntityManager entityManager = testEntityManager.getEntityManager();
+
+        // Clear previous data
+        entityManager.createNativeQuery( "DELETE FROM inventory" ).executeUpdate();
+
+        final Map<String, Integer> ingredients = new HashMap<>();
+        ingredients.put( "coffee", 20 );
+        ingredients.put( "milk", 14 );
+        ingredients.put( "sugar", 32 );
+        ingredients.put( "chocolate", 10 );
+
+        inventory = new Inventory( null, ingredients );
+        inventory = inventoryRepository.save( inventory );
+
+        testEntityManager.flush();
+        testEntityManager.clear();
+    }
+
+    /**
+     * Test saving the inventory and retrieving from the repository.
+     */
+    @Test
+    public void testSaveAndGetInventory () {
+        final Long actualId = inventory.getId();
+
+        final Inventory fetchedInventory = inventoryRepository.findById( actualId )
+                .orElseThrow( () -> new AssertionError( "Inventory with ID " + actualId + " was not found" ) );
+
+        final Map<String, Integer> ingredients = fetchedInventory.getInventory();
+
+        assertAll( "Inventory contents", () -> assertEquals( 20, ingredients.get( "coffee" ) ),
+                () -> assertEquals( 14, ingredients.get( "milk" ) ),
+                () -> assertEquals( 32, ingredients.get( "sugar" ) ),
+                () -> assertEquals( 10, ingredients.get( "chocolate" ) ) );
+    }
+
+    /**
+     * Tests updating the inventory
+     */
+    @Test
+    public void testUpdateInventory () {
+        // Get actual inventory ID
+        final Long actualId = inventory.getId();
+
+        // Fetch the inventory from DB
+        final Inventory fetchedInventory = inventoryRepository.findById( actualId )
+                .orElseThrow( () -> new AssertionError( "Inventory with ID " + actualId + " was not found" ) );
+
+        // Convert to DTO
+        final InventoryDto originalDto = InventoryMapper.mapToInventoryDto( fetchedInventory );
+
+        // Update inventory values
+        final Map<String, Integer> updatedIngredients = new HashMap<>( originalDto.getInventory() );
+        updatedIngredients.put( "coffee", 13 );
+        updatedIngredients.put( "milk", 14 );
+        updatedIngredients.put( "sugar", 27 );
+        updatedIngredients.put( "chocolate", 23 );
+
+        // Convert DTO back to entity
+        final InventoryDto updatedDto = new InventoryDto( originalDto.getId(), updatedIngredients );
+        final Inventory updatedInventory = InventoryMapper.mapToInventory( updatedDto );
+
+        // Save the updated inventory
+        inventoryRepository.save( updatedInventory );
+        testEntityManager.flush();
+        testEntityManager.clear();
+
+        // Fetch the inventory again to verify updates
+        final Inventory verifiedInventory = inventoryRepository.findById( actualId )
+                .orElseThrow( () -> new AssertionError( "Updated inventory not found" ) );
+
+        // Convert verified entity to DTO for final validation
+        final InventoryDto verifiedDto = InventoryMapper.mapToInventoryDto( verifiedInventory );
+
+        assertAll( "Updated Inventory contents", () -> assertEquals( actualId, verifiedDto.getId() ),
+                () -> assertEquals( 13, verifiedDto.getInventory().get( "coffee" ) ),
+                () -> assertEquals( 14, verifiedDto.getInventory().get( "milk" ) ),
+                () -> assertEquals( 27, verifiedDto.getInventory().get( "sugar" ) ),
+                () -> assertEquals( 23, verifiedDto.getInventory().get( "chocolate" ) ) );
+    }
 }
