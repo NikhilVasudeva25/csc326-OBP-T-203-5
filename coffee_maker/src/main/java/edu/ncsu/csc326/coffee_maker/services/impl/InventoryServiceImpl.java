@@ -2,7 +2,6 @@
 package edu.ncsu.csc326.coffee_maker.services.impl;
 
 import java.util.List;
-import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -68,22 +67,27 @@ public class InventoryServiceImpl implements InventoryService {
         final Inventory inventory = inventoryRepository.findAll().stream().findFirst()
                 .orElseThrow( () -> new ResourceNotFoundException( "No inventory exists" ) );
 
-        final Map<String, Integer> currInventory = inventory.getInventory();
-        final Map<String, Integer> updatedInventory = inventoryDto.getInventory();
+        // final Map<String, Integer> currInventory = inventory.getInventory();
+        // final Map<String, Integer> updatedInventory =
+        // inventoryDto.getInventory();
 
-        // Update ingredient amounts.
-        for ( final Map.Entry<String, Integer> ingredient : updatedInventory.entrySet() ) {
-            final String name = ingredient.getKey();
-            final int amount = ingredient.getValue();
+        // currInventory.putAll( updatedInventory );
 
-            // Not Sure about this.
-            // If name is in currInventory it will put with the current amount +
-            // amount
-            // Otherwise it will put with 0 + amount
-            currInventory.put( name, ( currInventory.getOrDefault( name, 0 ) + amount ) );
-        }
+        // // Update ingredient amounts.
+        // for ( final Map.Entry<String, Integer> ingredient :
+        // updatedInventory.entrySet() ) {
+        // final String name = ingredient.getKey();
+        // final int amount = ingredient.getValue();
+        //
+        // // Not Sure about this.
+        // // If name is in currInventory it will put with the current amount +
+        // // amount
+        // // Otherwise it will put with 0 + amount
+        // currInventory.put( name, ( currInventory.get( name ) + amount ) );
+        // }
 
-        inventory.setInventory( currInventory );
+        // inventory.setInventory( currInventory );
+        inventory.setInventory( inventoryDto.getInventory() );
         final Inventory savedInventory = inventoryRepository.save( inventory );
 
         return InventoryMapper.mapToInventoryDto( savedInventory );

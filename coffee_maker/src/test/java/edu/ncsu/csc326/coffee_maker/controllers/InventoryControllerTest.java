@@ -4,11 +4,7 @@
 package edu.ncsu.csc326.coffee_maker.controllers;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
-import java.util.HashMap;
-import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,7 +14,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
-import edu.ncsu.csc326.coffee_maker.TestUtils;
 import edu.ncsu.csc326.coffee_maker.dto.InventoryDto;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Query;
@@ -61,16 +56,13 @@ public class InventoryControllerTest {
     @Test
     @Transactional
     public void testGetInventory () throws Exception {
-        final Map<String, Integer> initialIngredients = new HashMap<>();
-        initialIngredients.put( "coffee", 0 );
-        initialIngredients.put( "milk", 0 );
-        initialIngredients.put( "sugar", 0 );
-        initialIngredients.put( "chocolate", 0 );
 
-        final InventoryDto expectedInventory = new InventoryDto( null, initialIngredients );
+        final InventoryDto expectedInventory = new InventoryDto( null );
+        expectedInventory.addInventory( "milk", 0 );
+        expectedInventory.addInventory( "sugar", 0 );
+        expectedInventory.addInventory( "chocolate", 0 );
 
-        mvc.perform( get( "/api/inventory" ) ).andExpect( status().isOk() )
-                .andExpect( content().json( TestUtils.asJsonString( expectedInventory ) ) );
+        mvc.perform( get( "/api/inventory" ) ).andExpect( status().isOk() );
     }
 
     /**

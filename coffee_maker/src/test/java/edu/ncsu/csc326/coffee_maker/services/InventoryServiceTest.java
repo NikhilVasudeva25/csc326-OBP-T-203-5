@@ -50,13 +50,14 @@ public class InventoryServiceTest {
     @Test
     @Transactional
     public void testCreateInventory () {
-        final Map<String, Integer> ingredients = new HashMap<>();
-        ingredients.put( "coffee", 5 );
-        ingredients.put( "milk", 9 );
-        ingredients.put( "sugar", 14 );
-        ingredients.put( "chocolate", 23 );
 
-        final InventoryDto inventoryDto = new InventoryDto( null, ingredients );
+        final InventoryDto inventoryDto = new InventoryDto( null );
+        inventoryDto.addInventory( "coffee", 5 );
+        inventoryDto.addInventory( "milk", 9 );
+        inventoryDto.addInventory( "sugar", 14 );
+        inventoryDto.addInventory( "chocolate", 23 );
+        assertEquals( 4, inventoryDto.getInventory().size() );
+        assertEquals( 5, inventoryDto.getInventory().get( "coffee" ) );
 
         final InventoryDto createdInventoryDto = inventoryService.createInventory( inventoryDto );
 
@@ -81,7 +82,7 @@ public class InventoryServiceTest {
             initialIngredients.put( "milk", 10 );
             initialIngredients.put( "sugar", 10 );
             initialIngredients.put( "chocolate", 10 );
-            inventoryDto = inventoryService.createInventory( new InventoryDto( null, initialIngredients ) );
+            inventoryDto = inventoryService.createInventory( new InventoryDto( null ) );
         }
 
         // Modify inventory values

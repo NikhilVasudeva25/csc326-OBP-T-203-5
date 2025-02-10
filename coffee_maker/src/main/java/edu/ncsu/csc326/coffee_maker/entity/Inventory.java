@@ -47,10 +47,10 @@ public class Inventory {
      * @param id
      *            inventory's id
      */
-    public Inventory ( final Long id, final Map<String, Integer> inventoryMap ) {
+    public Inventory ( final Long id ) {
         super();
         this.id = id;
-        this.inventoryMap = inventoryMap != null ? new HashMap<>( inventoryMap ) : new HashMap<>();
+        this.inventoryMap = new HashMap<>();
     }
 
     /**
@@ -77,7 +77,20 @@ public class Inventory {
     }
 
     public void setInventory ( final Map<String, Integer> inventoryMap ) {
-        this.inventoryMap = inventoryMap;
+        if ( inventoryMap != null && !inventoryMap.isEmpty() ) {
+            this.inventoryMap.putAll( inventoryMap );
+        }
+    }
+
+    public void addInventory ( final String name, final int amount ) {
+        if ( name.isEmpty() || amount < 0 ) {
+            throw new IllegalArgumentException( "Name/amount is incorrect." );
+        }
+        if ( inventoryMap.containsKey( name ) ) {
+            throw new IllegalArgumentException( "Inventory already contains ingredient." );
+        }
+        inventoryMap.put( name, amount );
+
     }
 
 }

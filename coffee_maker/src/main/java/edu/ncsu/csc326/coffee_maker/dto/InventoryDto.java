@@ -1,5 +1,6 @@
 package edu.ncsu.csc326.coffee_maker.dto;
 
+import java.util.HashMap;
 import java.util.Map; // For the inventory Map.
 
 /**
@@ -15,7 +16,7 @@ public class InventoryDto {
      * is the number of each ingredient.
      */
 
-    private Map<String, Integer> inventoryMap;
+    private Map<String, Integer> inventoryMap = new HashMap<>();
 
     /**
      * Default InventoryDto constructor.
@@ -30,10 +31,10 @@ public class InventoryDto {
      * @param id
      *            inventory id
      */
-    public InventoryDto ( final Long id, final Map<String, Integer> inventoryMap ) {
+    public InventoryDto ( final Long id ) {
         super();
         this.id = id;
-        this.inventoryMap = inventoryMap;
+        this.inventoryMap = new HashMap<>();
     }
 
     /**
@@ -60,6 +61,19 @@ public class InventoryDto {
     }
 
     public void setInventory ( final Map<String, Integer> inventoryMap ) {
-        this.inventoryMap = inventoryMap;
+        if ( inventoryMap != null && !inventoryMap.isEmpty() ) {
+            this.inventoryMap.putAll( inventoryMap );
+        }
+    }
+
+    public void addInventory ( final String name, final int amount ) {
+        if ( name.isEmpty() || amount < 0 ) {
+            throw new IllegalArgumentException( "Name/amount is incorrect." );
+        }
+        if ( inventoryMap.containsKey( name ) ) {
+            throw new IllegalArgumentException( "Inventory already contains ingredient." );
+        }
+        inventoryMap.put( name, amount );
+
     }
 }
