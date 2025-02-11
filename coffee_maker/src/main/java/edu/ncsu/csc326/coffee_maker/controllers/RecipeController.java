@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import edu.ncsu.csc326.coffee_maker.dto.IngredientDto;
 import edu.ncsu.csc326.coffee_maker.dto.RecipeDto;
+import edu.ncsu.csc326.coffee_maker.exception.ResourceNotFoundException;
 import edu.ncsu.csc326.coffee_maker.services.RecipeService;
 
 /**
@@ -110,8 +111,8 @@ public class RecipeController {
      * @param ingredientDto
      * @return Http Status
      */
-    @PostMapping ( "/{recipeId}/ingredients" )
-    public ResponseEntity<RecipeDto> addIngredientRecipe ( @PathVariable ( "id" ) final Long recipeId,
+    @PostMapping ( "/{recipeId}/ingredients")
+    public ResponseEntity<RecipeDto> addIngredientRecipe ( @PathVariable ( "recipeId" ) final Long recipeId,
             @RequestBody final IngredientDto ingredientDto ) {
         final RecipeDto recipe = recipeService.addIngredient( recipeId, ingredientDto );
         return ResponseEntity.ok( recipe );
@@ -125,7 +126,7 @@ public class RecipeController {
      * @param ingredientid
      * @return Http Status
      */
-    @DeleteMapping ( "{recipeId}/ingredient/{ingredientName}" )
+    @DeleteMapping ( "{recipeId}/ingredients/{ingredientName}" )
     public ResponseEntity<RecipeDto> removeIngredientRecipe ( @PathVariable ( "recipeId" ) final Long recipeId,
             @PathVariable ( "ingredientName" ) final String name ) {
         final RecipeDto recipe = recipeService.removeIngredient( recipeId, name );
@@ -141,9 +142,38 @@ public class RecipeController {
      * @return HTTP status
      */
     @PutMapping ( "/{recipeId}/ingredients/{ingredientName}" )
-    public ResponseEntity<RecipeDto> editIngredientInRecipe ( @PathVariable ( "id" ) final Long recipeId,
+    public ResponseEntity<RecipeDto> editIngredientInRecipe ( @PathVariable ( "recipeId" ) final Long recipeId,
             @PathVariable ( "ingredientName" ) final String name, @RequestBody final IngredientDto ingredientDto ) {
-        final RecipeDto updatedRecipe = recipeService.editIngredient( recipeId, ingredientDto );
-        return ResponseEntity.ok( updatedRecipe );
+    	try {
+    		final RecipeDto updatedRecipe = recipeService.editIngredient( recipeId, ingredientDto );
+            return ResponseEntity.ok( updatedRecipe );
+    	}
+        catch(IllegalArgumentException e) {
+        	return ResponseEntity.badRequest().body(null);
+        }
     }
+    
+    /**
+     * Method for UC4
+     * @param recipeId
+     * @param recipeDto
+     * @return HttpStatus
+     */
+    @PutMapping("{recipeId}")
+    public ResponseEntity<RecipeDto> updateRecipe( @PathVariable("recipeId") final Long recipeId, @RequestBody final RecipeDto recipeDto) {
+        if (recipeDto.getIngredients() == null || recipeDto.getIngredients().isEmpty()) {
+            return new ResponseEntity<>(recipeDto, HttpStatus.BAD_REQUEST);
+        }
+        if (recipeDto.getIngredients().stream().anyMatch(i -> i.getAmount() <= 0)) {
+            return new ResponseEntity<>(recipeDto, HttpStatus.BAD_REQUEST);
+        }
+        if (recipeDto.getPrice() == null || recipeDto.getPrice() <= 0) {
+            return new ResponseEntity<>(recipeDto, HttpStatus.BAD_REQUEST);
+        }
+
+        final RecipeDto updatedRecipe = recipeService.updateRecipe(recipeId, recipeDto);
+        return ResponseEntity.ok(updatedRecipe);
+    }
+    
+    
 }
