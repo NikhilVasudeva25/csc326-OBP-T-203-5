@@ -184,6 +184,9 @@ public class RecipeServiceImpl implements RecipeService {
             ing.setName( ingredientDto.getName() );
             ing.setAmount( ingredientDto.getAmount() );
         }
+        if (ingredientDto.getAmount() < 0) {
+            throw new IllegalArgumentException();
+        }
         final Recipe savedRecipe = recipeRepository.save( recipe );
         return RecipeMapper.mapToRecipeDto( savedRecipe );
     }

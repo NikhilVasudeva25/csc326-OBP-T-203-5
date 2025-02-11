@@ -118,9 +118,9 @@ public class Recipe {
      */
     public void addIngredient ( final Ingredient ingredient ) {
         for ( final Ingredient i : ingredients ) {
-            if ( i.compareTo( ingredient ) == -1 ) {
-                throw new IllegalArgumentException( "Ingredient already exists in the Recipe" );
-            }
+        	if ( i.getName().equalsIgnoreCase(ingredient.getName()) ) {
+        	    throw new IllegalArgumentException("Ingredient already exists in the Recipe");
+        	}
         }
         if ( ingredient.getAmount() < 0 ) {
             throw new IllegalArgumentException( "Ingredient amount must be a positive integer." );
