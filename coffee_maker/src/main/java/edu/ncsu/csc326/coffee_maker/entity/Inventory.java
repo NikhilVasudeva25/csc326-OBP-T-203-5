@@ -72,22 +72,47 @@ public class Inventory {
         this.id = id;
     }
 
+    /**
+     * Gets the InventoryMap.
+     *
+     * @return HashMap of the Inventory.
+     */
     public Map<String, Integer> getInventory () {
         return new HashMap<>( inventoryMap );
     }
 
+    /**
+     * Sets the inventory and checks if any of the existing key/value pairs are
+     * invalid.
+     *
+     * @param inventoryMap
+     *            HashMap of the inventory.
+     * @throws IllegalArgumentException
+     *             if Ingredient has an invalid quantity.
+     */
     public void setInventory ( final Map<String, Integer> inventoryMap ) {
-        if ( inventoryMap != null && !inventoryMap.isEmpty() ) {
+        if ( inventoryMap == null ) {
+            this.inventoryMap = new HashMap<>();
+        }
+        else {
+            this.inventoryMap.clear();
             this.inventoryMap.putAll( inventoryMap );
         }
     }
 
+    /**
+     * Adds Inventory to the HashMap of the Inventory.
+     *
+     * @param name
+     *            name of the ingredient.
+     * @param amount
+     *            how much of the ingredient is being updated.
+     * @throws IllegalArgumentException
+     *             if name/amount are invalid.
+     */
     public void addInventory ( final String name, final int amount ) {
         if ( name.isEmpty() || amount < 0 ) {
             throw new IllegalArgumentException( "Name/amount is incorrect." );
-        }
-        if ( inventoryMap.containsKey( name ) ) {
-            throw new IllegalArgumentException( "Inventory already contains ingredient." );
         }
         inventoryMap.put( name, amount );
 

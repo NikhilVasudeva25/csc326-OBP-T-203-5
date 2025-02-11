@@ -26,10 +26,6 @@ import jakarta.transaction.Transactional;
 @Transactional
 public class InventoryRepositoryTest {
 
-    // /** Reference to InventoryService (and InventoryServiceImpl). */
-    // @Autowired
-    // private InventoryService inventoryService;
-
     /** Reference to inventory repository */
     @Autowired
     private InventoryRepository inventoryRepository;
@@ -83,9 +79,9 @@ public class InventoryRepositoryTest {
                 () -> assertEquals( 10, ingredients.get( "chocolate" ) ) );
     }
 
-    // /**
-    // * Tests updating the inventory
-    // */
+    /**
+     * Tests updating the inventory
+     */
     @Test
     public void testUpdateInventory () {
 
@@ -106,93 +102,5 @@ public class InventoryRepositoryTest {
 
         final Inventory updatedInventory = inventoryRepository.findById( testInventory.getId() ).orElse( null );
         assertThat( updatedInventory.getInventory() ).containsEntry( "coffee", 15 );
-        // // Get actual inventory ID
-        // final Long actualId = inventory.getId();
-        //
-        // // // Fetch the inventory from DB
-        // // final Inventory fetchedInventory = inventoryRepository.findById(
-        // // actualId )
-        // // .orElseThrow( () -> new AssertionError( "Inventory with ID " +
-        // // actualId + " was not found" ) );
-        //
-        // // Convert to DTO
-        // final Inventory original = new Inventory( 1L );
-        // original.addInventory( "coffee", 13 );
-        // original.addInventory( "milk", 14 );
-        // original.addInventory( "sugar", 27 );
-        // original.addInventory( "chocolate", 23 );
-        //
-        // final Inventory savedOrginal = inventoryRepository.save( inventory );
-        //
-        // final InventoryDto newInventory = new InventoryDto( 1L );
-        // newInventory.addInventory( "coffee", 20 );
-        // newInventory.addInventory( "milk", 10 );
-        // newInventory.addInventory( "sugar", 24 );
-        // newInventory.addInventory( "chocolate", 22 );
-        //
-        // // final InventoryDto newInventoryDto =
-        // // InventoryMapper.mapToInventoryDto( newInventory );
-        //
-        // final InventoryDto updatedInventoryDto =
-        // inventoryService.updateInventory( newInventory );
-        //
-        // final Inventory updatedInventoryEntity =
-        // InventoryMapper.mapToInventory( updatedInventoryDto );
-        //
-        // inventoryRepository.save( updatedInventoryEntity );
-        //
-        // // Fetch the inventory from DB
-        // final Inventory fetchedInventory = inventoryRepository.findById(
-        // actualId )
-        // .orElseThrow( () -> new AssertionError( "Inventory with ID " +
-        // actualId + " was not found" ) );
-        //
-        // assertEquals( 4, fetchedInventory.getInventory().size() );
-        // assertEquals( 20, fetchedInventory.getInventory().get( "coffee" ) );
-        //
-        // // // Update inventory values
-        // // final Map<String, Integer> updatedIngredients = new HashMap<>(
-        // // originalDto.getInventory() );
-        // // updatedIngredients.put( "coffee", 13 );
-        // // updatedIngredients.put( "milk", 14 );
-        // // updatedIngredients.put( "sugar", 27 );
-        // // updatedIngredients.put( "chocolate", 23 );
-        //
-        // //
-        // // // Convert DTO back to entity
-        // // final InventoryDto updatedDto = new InventoryDto(
-        // originalDto.getId()
-        // // );
-        // // final Inventory updatedInventory = InventoryMapper.mapToInventory(
-        // // updatedDto );
-        // //
-        // // // Save the updated inventory
-        // // inventoryRepository.save( updatedInventory );
-        // // testEntityManager.flush();
-        // // testEntityManager.clear();
-        // //
-        // // // Fetch the inventory again to verify updates
-        // // final Inventory verifiedInventory = inventoryRepository.findById(
-        // // actualId )
-        // // .orElseThrow( () -> new AssertionError( "Updated inventory not
-        // found"
-        // // ) );
-        // //
-        // // // Convert verified entity to DTO for final validation
-        // // final InventoryDto verifiedDto =
-        // InventoryMapper.mapToInventoryDto(
-        // // verifiedInventory );
-        //
-        // // assertAll( "Updated Inventory contents", () -> assertEquals(
-        // // actualId, verifiedDto.getId() ),
-        // // () -> assertEquals( 13, verifiedDto.getInventory().get( "coffee" )
-        // ),
-        // // () -> assertEquals( 14, verifiedDto.getInventory().get( "milk" )
-        // ),
-        // // () -> assertEquals( 27, verifiedDto.getInventory().get( "sugar" )
-        // ),
-        // // () -> assertEquals( 23, verifiedDto.getInventory().get(
-        // "chocolate" )
-        // // ) );
     }
 }
