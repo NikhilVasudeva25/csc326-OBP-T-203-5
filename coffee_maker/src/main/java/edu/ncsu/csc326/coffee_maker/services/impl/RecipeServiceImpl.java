@@ -1,7 +1,6 @@
 package edu.ncsu.csc326.coffee_maker.services.impl;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -146,8 +145,8 @@ public class RecipeServiceImpl implements RecipeService {
 
     @Override
     public RecipeDto addIngredient ( final Long recipeId, final IngredientDto ingredientDto ) {
-        final Optional<Recipe> opt = recipeRepository.findById( recipeId );
-        final Recipe recipe = opt.get();
+        final Recipe recipe = recipeRepository.findById( recipeId )
+                .orElseThrow( () -> new ResourceNotFoundException( "Recipe not found with id: " + recipeId ) );
         final Ingredient ing = IngredientMapper.mapToIngredient( ingredientDto );
         recipe.addIngredient( ing );
         final Recipe saved = recipeRepository.save( recipe );
@@ -156,12 +155,12 @@ public class RecipeServiceImpl implements RecipeService {
     }
 
     @Override
-    public RecipeDto removeIngredient ( final Long recipeId, final Long ingredientId ) {
+    public RecipeDto removeIngredient ( final Long recipeId, final String ingredientName ) {
         final Recipe recipe = recipeRepository.findById( recipeId )
                 .orElseThrow( () -> new ResourceNotFoundException( "Recipe not found with id: " + recipeId ) );
         final List<Ingredient> list = recipe.getIngredients();
         for ( int i = 0; i < list.size(); i++ ) {
-            if ( list.get( i ).getId() == ingredientId ) {
+            if ( list.get( i ).getName().equalsIgnoreCase( ingredientName ) ) {
                 list.remove( i );
             }
         }
@@ -170,14 +169,13 @@ public class RecipeServiceImpl implements RecipeService {
     }
 
     @Override
-    public RecipeDto editIngredient ( final Long recipeId, final Long ingredientId,
-            final IngredientDto ingredientDto ) {
-        final Optional<Recipe> opt = recipeRepository.findById( recipeId );
-        final Recipe recipe = opt.get();
+    public RecipeDto editIngredient ( final Long recipeId, final IngredientDto ingredientDto ) {
+        final Recipe recipe = recipeRepository.findById( recipeId )
+                .orElseThrow( () -> new ResourceNotFoundException( "Recipe not found with id: " + recipeId ) );
         final List<Ingredient> list = recipe.getIngredients();
         Ingredient ing = null;
         for ( int i = 0; i < list.size(); i++ ) {
-            if ( list.get( i ).getId() == ingredientId ) {
+            if ( list.get( i ).getName().equalsIgnoreCase( ingredientDto.getName() ) ) {
                 ing = list.get( i );
                 break;
             }

@@ -52,7 +52,7 @@ public class IngredientServiceImpl implements IngredientService {
     }
 
     /**
-     * Returns a list of all ingredients
+     * Returns a list of all ingredients in a Recipe
      *
      * @return List of all ingredients
      */

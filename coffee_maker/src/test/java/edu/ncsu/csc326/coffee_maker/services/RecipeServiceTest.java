@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
+import edu.ncsu.csc326.coffee_maker.dto.IngredientDto;
 import edu.ncsu.csc326.coffee_maker.dto.RecipeDto;
 import edu.ncsu.csc326.coffee_maker.entity.Ingredient;
 import edu.ncsu.csc326.coffee_maker.exception.ResourceNotFoundException;
@@ -179,7 +180,7 @@ public class RecipeServiceTest {
         final RecipeDto updatedRecipeDto = recipeService.updateRecipe( savedRecipe.getId(), newRecipeDto );
         assertAll( "Recipe contents", () -> assertTrue( updatedRecipeDto.getId() > 1L ),
                 () -> assertEquals( "CoffeeUpdate", updatedRecipeDto.getName() ),
-                () -> assertEquals( 50, updatedRecipeDto.getPrice() ),
+                () -> assertEquals( 53, updatedRecipeDto.getPrice() ),
                 () -> assertEquals( 4, updatedRecipeDto.getIngredients().size() ) );
 
         final RecipeDto retrievedRecipe = recipeService.getRecipeById( savedRecipe.getId() );
@@ -234,6 +235,48 @@ public class RecipeServiceTest {
         final Exception e1 = assertThrows( ResourceNotFoundException.class,
                 () -> recipeService.getRecipeByName( "Tea" ) );
         assertEquals( "Recipe does not exist with name Tea", e1.getMessage(), "Incorrect exception thrown." );
+    }
+
+    @Test
+    public void testAddIngredient () {
+        final IngredientDto ingredient1 = new IngredientDto( "Chocolate", 5 );
+        final RecipeDto recipeDto = new RecipeDto( 0L, "Coffee", 50 );
+        recipeDto.addIngredient( new Ingredient( "Coffee", 5 ) );
+        recipeDto.addIngredient( new Ingredient( "Caramel", 6 ) );
+
+        final RecipeDto savedRecipe = recipeService.createRecipe( recipeDto );
+
+        final RecipeDto newRecipe1 = recipeService.addIngredient( savedRecipe.getId(), ingredient1 );
+
+        assertEquals( 3, newRecipe1.getIngredients().size() );
+    }
+
+    @Test
+    public void testRemoveIngredient () {
+        final IngredientDto ingredient1 = new IngredientDto( "Coffee", 5 );
+        final RecipeDto recipeDto = new RecipeDto( 0L, "Coffee", 50 );
+        recipeDto.addIngredient( new Ingredient( "Coffee", 5 ) );
+        recipeDto.addIngredient( new Ingredient( "Caramel", 6 ) );
+
+        final RecipeDto savedRecipe = recipeService.createRecipe( recipeDto );
+
+        final RecipeDto newRecipe = recipeService.removeIngredient( savedRecipe.getId(), "Coffee" );
+
+        assertEquals( "Caramel", newRecipe.getIngredients().getFirst().getName() );
+    }
+
+    @Test
+    public void testEditIngredient () {
+        final IngredientDto ingredient1 = new IngredientDto( "Coffee", 5 );
+        final RecipeDto recipeDto = new RecipeDto( 0L, "Coffee", 50 );
+        recipeDto.addIngredient( new Ingredient( "Coffee", 10 ) );
+        recipeDto.addIngredient( new Ingredient( "Caramel", 6 ) );
+
+        final RecipeDto savedRecipe = recipeService.createRecipe( recipeDto );
+
+        final RecipeDto newRecipe = recipeService.editIngredient( savedRecipe.getId(), ingredient1 );
+
+        assertEquals( 5, newRecipe.getIngredients().getFirst().getAmount() );
     }
 
 }

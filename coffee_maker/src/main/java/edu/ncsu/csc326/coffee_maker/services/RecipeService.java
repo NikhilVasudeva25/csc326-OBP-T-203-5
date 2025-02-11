@@ -97,11 +97,11 @@ public interface RecipeService {
      *
      * @param recipeId
      *            The id of the recipe
-     * @param ingredientDto
-     *            The data object representing the ingredient
+     * @param name
+     *            Ingredient name
      * @return Recipe Data object
      */
-    RecipeDto removeIngredient ( Long recipeId, Long ingredientId );
+    RecipeDto removeIngredient ( Long recipeId, String name );
 
     /**
      * Edit an Ingredient on a Recipe
@@ -112,6 +112,6 @@ public interface RecipeService {
      *            The data object representing the ingredient
      * @return Recipe Data object
      */
-    RecipeDto editIngredient ( Long recipeId, Long ingredientId, IngredientDto ingredientDto );
+    RecipeDto editIngredient ( Long recipeId, IngredientDto ingredientDto );
 
 }

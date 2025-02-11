@@ -36,7 +36,6 @@ public class IngredientServiceTest {
     @Transactional
     public void testCreateIngredient () {
 
-
         final IngredientDto ingredient1 = new IngredientDto( "Coffee", 5 );
 
         final IngredientDto createdIngredient1 = ingredientService.createIngredient( ingredient1 );
@@ -53,7 +52,6 @@ public class IngredientServiceTest {
     @Transactional
     public void testGetIngredientById () {
 
-
         final IngredientDto ingredient1 = new IngredientDto( "Coffee", 5 );
 
         final IngredientDto createdIngredient1 = ingredientService.createIngredient( ingredient1 );
@@ -67,5 +65,24 @@ public class IngredientServiceTest {
         assertAll( "Ingredient contents", () -> assertEquals( "Pumpkin Spice", fetchedIngredient2.getName() ),
                 () -> assertEquals( 10, fetchedIngredient2.getAmount() ) );
     }
+
+    // @Test
+    // @Transactional
+    // public void testGetAllIngredients () {
+    // final RecipeDto recipeDto = new RecipeDto( 0L, "Pumpkin Coffee", 50 );
+    // recipeDto.addIngredient( new Ingredient( "Coffee", 5 ) );
+    // recipeDto.addIngredient( new Ingredient( "Pumpkin Spice", 5 ) );
+    // recipeDto.addIngredient( new Ingredient( "Milk", 5 ) );
+    //
+    // final IngredientDto createdIngredient1 =
+    // ingredientService.createIngredient( ingredient1 );
+    // final IngredientDto createdIngredient2 =
+    // ingredientService.createIngredient( ingredient2 );
+    // final IngredientDto createdIngredient3 =
+    // ingredientService.createIngredient( ingredient3 );
+    //
+    // final List<IngredientDto> ingredients =
+    // ingredientService.getAllIngredients();
+    // }
 
 }

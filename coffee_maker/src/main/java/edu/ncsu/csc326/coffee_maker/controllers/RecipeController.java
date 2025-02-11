@@ -110,7 +110,7 @@ public class RecipeController {
      * @param ingredientDto
      * @return Http Status
      */
-    @PostMapping ( "{id}" )
+    @PostMapping ( "/{recipeId}/ingredients" )
     public ResponseEntity<RecipeDto> addIngredientRecipe ( @PathVariable ( "id" ) final Long recipeId,
             @RequestBody final IngredientDto ingredientDto ) {
         final RecipeDto recipe = recipeService.addIngredient( recipeId, ingredientDto );
@@ -125,10 +125,10 @@ public class RecipeController {
      * @param ingredientid
      * @return Http Status
      */
-    @DeleteMapping ( "{/{recipeId}/ingredient/{ingredientId}" )
+    @DeleteMapping ( "{recipeId}/ingredient/{ingredientName}" )
     public ResponseEntity<RecipeDto> removeIngredientRecipe ( @PathVariable ( "recipeId" ) final Long recipeId,
-            @PathVariable ( "ingredientId" ) final Long ingredientid ) {
-        final RecipeDto recipe = recipeService.removeIngredient( recipeId, ingredientid );
+            @PathVariable ( "ingredientName" ) final String name ) {
+        final RecipeDto recipe = recipeService.removeIngredient( recipeId, name );
         return ResponseEntity.ok( recipe );
     }
 
@@ -140,10 +140,10 @@ public class RecipeController {
      * @param ingredientDto
      * @return HTTP status
      */
-    @PutMapping ( "{id}" )
+    @PutMapping ( "/{recipeId}/ingredients/{ingredientName}" )
     public ResponseEntity<RecipeDto> editIngredientInRecipe ( @PathVariable ( "id" ) final Long recipeId,
-            @PathVariable ( "ingredientId" ) final Long ingredientId, @RequestBody final IngredientDto ingredientDto ) {
-        final RecipeDto updatedRecipe = recipeService.editIngredient( recipeId, ingredientId, ingredientDto );
+            @PathVariable ( "ingredientName" ) final String name, @RequestBody final IngredientDto ingredientDto ) {
+        final RecipeDto updatedRecipe = recipeService.editIngredient( recipeId, ingredientDto );
         return ResponseEntity.ok( updatedRecipe );
     }
 }
