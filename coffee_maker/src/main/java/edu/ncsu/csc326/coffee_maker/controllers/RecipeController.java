@@ -10,10 +10,12 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import edu.ncsu.csc326.coffee_maker.dto.IngredientDto;
 import edu.ncsu.csc326.coffee_maker.dto.RecipeDto;
 import edu.ncsu.csc326.coffee_maker.services.RecipeService;
 
@@ -98,5 +100,50 @@ public class RecipeController {
     public ResponseEntity<String> deleteRecipe ( @PathVariable ( "id" ) final Long recipeId ) {
         recipeService.deleteRecipe( recipeId );
         return ResponseEntity.ok( "Recipe deleted successfully." );
+    }
+
+    /**
+     * REST API method to allow adding ingredient to Recipe by making Post
+     * request
+     *
+     * @param recipeId
+     * @param ingredientDto
+     * @return Http Status
+     */
+    @PostMapping ( "{id}" )
+    public ResponseEntity<RecipeDto> addIngredientRecipe ( @PathVariable ( "id" ) final Long recipeId,
+            @RequestBody final IngredientDto ingredientDto ) {
+        final RecipeDto recipe = recipeService.addIngredient( recipeId, ingredientDto );
+        return ResponseEntity.ok( recipe );
+    }
+
+    /**
+     * REST API method to remove an ingredient from a RECIPE using a Delete
+     * request
+     *
+     * @param recipeId
+     * @param ingredientid
+     * @return Http Status
+     */
+    @DeleteMapping ( "{/{recipeId}/ingredient/{ingredientId}" )
+    public ResponseEntity<RecipeDto> removeIngredientRecipe ( @PathVariable ( "recipeId" ) final Long recipeId,
+            @PathVariable ( "ingredientId" ) final Long ingredientid ) {
+        final RecipeDto recipe = recipeService.removeIngredient( recipeId, ingredientid );
+        return ResponseEntity.ok( recipe );
+    }
+
+    /**
+     * REST API method to edit an ingredient from a Recipe using a Put Request
+     *
+     * @param recipeId
+     * @param ingredientId
+     * @param ingredientDto
+     * @return HTTP status
+     */
+    @PutMapping ( "{id}" )
+    public ResponseEntity<RecipeDto> editIngredientInRecipe ( @PathVariable ( "id" ) final Long recipeId,
+            @PathVariable ( "ingredientId" ) final Long ingredientId, @RequestBody final IngredientDto ingredientDto ) {
+        final RecipeDto updatedRecipe = recipeService.editIngredient( recipeId, ingredientId, ingredientDto );
+        return ResponseEntity.ok( updatedRecipe );
     }
 }

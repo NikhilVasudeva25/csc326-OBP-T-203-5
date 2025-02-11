@@ -1,14 +1,18 @@
 package edu.ncsu.csc326.coffee_maker.services.impl;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import edu.ncsu.csc326.coffee_maker.dto.IngredientDto;
 import edu.ncsu.csc326.coffee_maker.dto.RecipeDto;
+import edu.ncsu.csc326.coffee_maker.entity.Ingredient;
 import edu.ncsu.csc326.coffee_maker.entity.Recipe;
 import edu.ncsu.csc326.coffee_maker.exception.ResourceNotFoundException;
+import edu.ncsu.csc326.coffee_maker.mapper.IngredientMapper;
 import edu.ncsu.csc326.coffee_maker.mapper.RecipeMapper;
 import edu.ncsu.csc326.coffee_maker.repositories.RecipeRepository;
 import edu.ncsu.csc326.coffee_maker.services.RecipeService;
@@ -116,7 +120,7 @@ public class RecipeServiceImpl implements RecipeService {
                 .orElseThrow( () -> new ResourceNotFoundException( "Recipe does not exist with id " + recipeId ) );
 
         recipe.setName( recipeDto.getName() );
-        recipe.setPrice( recipe.getPrice() );
+        recipe.setPrice( recipeDto.getPrice() );
         recipe.setIngredients( recipeDto.getIngredients() );
 
         final Recipe savedRecipe = recipeRepository.save( recipe );
@@ -138,6 +142,52 @@ public class RecipeServiceImpl implements RecipeService {
                 .orElseThrow( () -> new ResourceNotFoundException( "Recipe does not exist with id " + recipeId ) );
 
         recipeRepository.delete( recipe );
+    }
+
+    @Override
+    public RecipeDto addIngredient ( final Long recipeId, final IngredientDto ingredientDto ) {
+        final Optional<Recipe> opt = recipeRepository.findById( recipeId );
+        final Recipe recipe = opt.get();
+        final Ingredient ing = IngredientMapper.mapToIngredient( ingredientDto );
+        recipe.addIngredient( ing );
+        final Recipe saved = recipeRepository.save( recipe );
+        return RecipeMapper.mapToRecipeDto( saved );
+
+    }
+
+    @Override
+    public RecipeDto removeIngredient ( final Long recipeId, final Long ingredientId ) {
+        final Recipe recipe = recipeRepository.findById( recipeId )
+                .orElseThrow( () -> new ResourceNotFoundException( "Recipe not found with id: " + recipeId ) );
+        final List<Ingredient> list = recipe.getIngredients();
+        for ( int i = 0; i < list.size(); i++ ) {
+            if ( list.get( i ).getId() == ingredientId ) {
+                list.remove( i );
+            }
+        }
+        final Recipe saved = recipeRepository.save( recipe );
+        return RecipeMapper.mapToRecipeDto( saved );
+    }
+
+    @Override
+    public RecipeDto editIngredient ( final Long recipeId, final Long ingredientId,
+            final IngredientDto ingredientDto ) {
+        final Optional<Recipe> opt = recipeRepository.findById( recipeId );
+        final Recipe recipe = opt.get();
+        final List<Ingredient> list = recipe.getIngredients();
+        Ingredient ing = null;
+        for ( int i = 0; i < list.size(); i++ ) {
+            if ( list.get( i ).getId() == ingredientId ) {
+                ing = list.get( i );
+                break;
+            }
+        }
+        if ( ing != null ) {
+            ing.setName( ingredientDto.getName() );
+            ing.setAmount( ingredientDto.getAmount() );
+        }
+        final Recipe savedRecipe = recipeRepository.save( recipe );
+        return RecipeMapper.mapToRecipeDto( savedRecipe );
     }
 
 }

@@ -68,7 +68,6 @@ public class Recipe {
      * @param id
      *            the ID
      */
-    @SuppressWarnings ( "unused" )
     private void setId ( final Long id ) {
         this.id = id;
     }
