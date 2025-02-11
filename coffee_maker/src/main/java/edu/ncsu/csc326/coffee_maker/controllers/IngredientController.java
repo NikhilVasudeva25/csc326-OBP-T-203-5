@@ -3,6 +3,7 @@ package edu.ncsu.csc326.coffee_maker.controllers;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -35,6 +36,7 @@ public class IngredientController {
      */
     @PostMapping
     public ResponseEntity<IngredientDto> createIngredient ( @RequestBody final IngredientDto ingredientDto ) {
+    	if(ingredientDto.getAmount() < 1) return new ResponseEntity<>( ingredientDto, HttpStatus.BAD_REQUEST );
         final IngredientDto savedIngredientDto = ingredientService.createIngredient( ingredientDto );
         return ResponseEntity.ok( savedIngredientDto );
     }
