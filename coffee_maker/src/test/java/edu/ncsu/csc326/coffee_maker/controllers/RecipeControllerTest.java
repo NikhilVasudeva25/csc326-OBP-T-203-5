@@ -19,6 +19,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import edu.ncsu.csc326.coffee_maker.TestUtils;
 import edu.ncsu.csc326.coffee_maker.dto.RecipeDto;
 import edu.ncsu.csc326.coffee_maker.entity.Ingredient;
@@ -30,11 +32,13 @@ public class RecipeControllerTest {
 
     /** Mock MVC for testing controller */
     @Autowired
-    private MockMvc          mvc;
+    private MockMvc            mvc;
 
     /** Reference to recipe repository */
     @Autowired
-    private RecipeRepository recipeRepository;
+    private RecipeRepository   recipeRepository;
+
+    private final ObjectMapper mapper = new ObjectMapper();
 
     /**
      * Sets up the test case.
@@ -60,8 +64,10 @@ public class RecipeControllerTest {
     @Transactional
     public void testCreateRecipe () throws Exception {
         final RecipeDto recipeDto = new RecipeDto( 0L, "Mocha", 200 );
-        recipeDto.addIngredient( new Ingredient( "Coffee", 5 ) );
-
+        final Ingredient ing = new Ingredient();
+        ing.setName( "Tea" );
+        ing.setAmount( 2 );
+        recipeDto.addIngredient( ing );
         mvc.perform( post( "/api/recipes" ).contentType( MediaType.APPLICATION_JSON )
                 .content( TestUtils.asJsonString( recipeDto ) ).accept( MediaType.APPLICATION_JSON ) )
                 .andExpect( status().isOk() ).andExpect( jsonPath( "$.name" ).value( "Mocha" ) )
@@ -80,9 +86,10 @@ public class RecipeControllerTest {
         assertFalse( recipe.contains( "Mocha" ) );
 
         final RecipeDto recipeDto = new RecipeDto( 0L, "Mocha", 200 );
-        recipeDto.addIngredient( new Ingredient( "Coffee", 5 ) );
-        recipeDto.addIngredient( new Ingredient( "Caramel", 6 ) );
-
+        final Ingredient ing = new Ingredient();
+        ing.setName( "Tea" );
+        ing.setAmount( 2 );
+        recipeDto.addIngredient( ing );
         final ResultActions result = mvc
                 .perform( post( "/api/recipes" ).contentType( MediaType.APPLICATION_JSON )
                         .content( TestUtils.asJsonString( recipeDto ) ).accept( MediaType.APPLICATION_JSON ) )
@@ -106,9 +113,10 @@ public class RecipeControllerTest {
     @Transactional
     public void testGetRecipe () throws Exception {
         final RecipeDto recipeDto = new RecipeDto( 0L, "Mocha", 200 );
-        recipeDto.addIngredient( new Ingredient( "Coffee", 5 ) );
-        recipeDto.addIngredient( new Ingredient( "Caramel", 6 ) );
-
+        final Ingredient ing = new Ingredient();
+        ing.setName( "Tea" );
+        ing.setAmount( 2 );
+        recipeDto.addIngredient( ing );
         final ResultActions result = mvc
                 .perform( post( "/api/recipes" ).contentType( MediaType.APPLICATION_JSON )
                         .content( TestUtils.asJsonString( recipeDto ) ).accept( MediaType.APPLICATION_JSON ) )
@@ -121,5 +129,134 @@ public class RecipeControllerTest {
                 .andReturn().getResponse().getContentAsString();
         assertTrue( recipe.contains( "Mocha" ) );
     }
+
+    // @Test
+    // @Transactional
+    // public void testAddIngredient () throws Exception {
+    // final RecipeDto recipeDto = new RecipeDto( 0L, "Latte", 300 );
+    // final Ingredient ing = new Ingredient();
+    // ing.setName( "Tea" );
+    // ing.setAmount( 2 );
+    // recipeDto.addIngredient( ing );
+    //
+    // final ResultActions createResult = mvc
+    // .perform( post( "/api/recipes" ).contentType( MediaType.APPLICATION_JSON
+    // )
+    // .content( TestUtils.asJsonString( recipeDto ) ).accept(
+    // MediaType.APPLICATION_JSON ) )
+    // .andExpect( status().isOk() ).andExpect( jsonPath( "$.name" ).value(
+    // "Latte" ) );
+    // final String createResp =
+    // createResult.andReturn().getResponse().getContentAsString();
+    // final JsonNode root = mapper.readTree( createResp );
+    // final long recipeId = root.get( "id" ).asLong();
+    // final IngredientDto ingredientDto = new IngredientDto();
+    // ingredientDto.setName( "Coffee" );
+    // ingredientDto.setAmount( 2 );
+    // final ResultActions addResult = mvc
+    // .perform( post( "/api/recipes/" + recipeId + "/ingredients"
+    // ).contentType( MediaType.APPLICATION_JSON )
+    // .content( TestUtils.asJsonString( ingredientDto ) ).accept(
+    // MediaType.APPLICATION_JSON ) )
+    // .andExpect( status().isOk() ).andExpect( jsonPath( "$.id" ).value(
+    // recipeId ) )
+    // .andExpect( jsonPath( "$.ingredients[1].ingredientType" ).value( "COFFEE"
+    // ) )
+    // .andExpect( jsonPath( "$.ingredients[1].amount" ).value( 2 ) );
+    // final String addResp =
+    // addResult.andReturn().getResponse().getContentAsString();
+    // assertTrue( addResp.contains( "COFFEE" ) );
+    // }
+
+    // @Test
+    // @Transactional
+    // public void testRemoveIngredient () throws Exception {
+    // final RecipeDto recipeDto = new RecipeDto( 0L, "Latte", 300 );
+    // final Ingredient ing = new Ingredient();
+    // ing.setName( "Tea" );
+    // ing.setAmount( 2 );
+    // recipeDto.addIngredient( ing );
+    // final String createStr = mvc
+    // .perform( post( "/api/recipes" ).contentType( MediaType.APPLICATION_JSON
+    // )
+    // .content( TestUtils.asJsonString( recipeDto ) ).accept(
+    // MediaType.APPLICATION_JSON ) )
+    // .andExpect( status().isOk()
+    // ).andReturn().getResponse().getContentAsString();
+    // final JsonNode root = mapper.readTree( createStr );
+    // final long recipeId = root.get( "id" ).asLong();
+    // final IngredientDto ingredientDto = new IngredientDto();
+    // ingredientDto.setName( "Coffee" );
+    // ingredientDto.setAmount( 2 );
+    // final String addResp = mvc
+    // .perform( post( "/api/recipes/" + recipeId + "/ingredient/" +
+    // ing.getName() )
+    // .contentType( MediaType.APPLICATION_JSON ).content(
+    // TestUtils.asJsonString( ingredientDto ) )
+    // .accept( MediaType.APPLICATION_JSON ) )
+    // .andExpect( status().isOk()
+    // ).andReturn().getResponse().getContentAsString();
+    // final JsonNode addRoot = mapper.readTree( addResp );
+    // final long ingredientId = addRoot.get( "ingredients" ).get( 0 ).get( "id"
+    // ).asLong();
+    // final String removeResp = mvc.perform( delete( "/api/recipes/" + recipeId
+    // + "/ingredients/" + ingredientId ) )
+    // .andExpect( status().isOk()
+    // ).andReturn().getResponse().getContentAsString();
+    // final JsonNode removeRoot = mapper.readTree( removeResp );
+    // assertTrue( removeRoot.get( "ingredients" ).size() == 1 );
+    // }
+
+    // @Test
+    // @Transactional
+    // public void testEditIngredient () throws Exception {
+    // final RecipeDto recipeDto = new RecipeDto( 0L, "Latte", 300 );
+    // final Ingredient ing = new Ingredient();
+    // ing.setName( "Tea" );
+    // ing.setAmount( 2 );
+    // recipeDto.addIngredient( ing );
+    // final String createStr = mvc
+    // .perform( post( "/api/recipes" ).contentType( MediaType.APPLICATION_JSON
+    // )
+    // .content( TestUtils.asJsonString( recipeDto ) ).accept(
+    // MediaType.APPLICATION_JSON ) )
+    // .andExpect( status().isOk()
+    // ).andReturn().getResponse().getContentAsString();
+    // final JsonNode root = mapper.readTree( createStr );
+    // final long recipeId = root.get( "id" ).asLong();
+    // final IngredientDto ingredientDto = new IngredientDto();
+    // ingredientDto.setName( "Coffee" );
+    // ingredientDto.setAmount( 2 );
+    // final String addResp = mvc
+    // .perform( post( "/api/recipes/" + recipeId + "/ingredients"
+    // ).contentType( MediaType.APPLICATION_JSON )
+    // .content( TestUtils.asJsonString( ingredientDto ) ).accept(
+    // MediaType.APPLICATION_JSON ) )
+    // .andExpect( status().isOk()
+    // ).andReturn().getResponse().getContentAsString();
+    // final JsonNode addRoot = mapper.readTree( addResp );
+    // final long ingredientId = addRoot.get( "ingredients" ).get( 0 ).get( "id"
+    // ).asLong();
+    // final IngredientDto updatedIng = new IngredientDto();
+    // updatedIng.setName( "Sugar" );
+    // updatedIng.setAmount( 5 );
+    // final String editResp = mvc
+    // .perform( put( "/api/recipes/" + recipeId + "/ingredients/" +
+    // ingredientId )
+    // .contentType( MediaType.APPLICATION_JSON ).content(
+    // TestUtils.asJsonString( updatedIng ) )
+    // .accept( MediaType.APPLICATION_JSON ) )
+    // .andExpect( status().isOk() )
+    // .andExpect( jsonPath( "$.ingredients[0].ingredientType" ).value( "SUGAR"
+    // ) )
+    // .andExpect( jsonPath( "$.ingredients[0].amount" ).value( 5 )
+    // ).andReturn().getResponse()
+    // .getContentAsString();
+    // final JsonNode editRoot = mapper.readTree( editResp );
+    // assertTrue( editRoot.get( "ingredients" ).get( 0 ).get( "ingredientType"
+    // ).asText().equals( "SUGAR" ) );
+    // assertTrue( editRoot.get( "ingredients" ).get( 0 ).get( "amount"
+    // ).asInt() == 5 );
+    // }
 
 }

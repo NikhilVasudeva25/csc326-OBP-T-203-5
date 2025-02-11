@@ -85,4 +85,18 @@ public class IngredientServiceTest {
     // ingredientService.getAllIngredients();
     // }
 
+    @Test
+    @Transactional
+    public void testDeleteIngredient () {
+        final IngredientDto ingredient1 = new IngredientDto( "Coffee", 5 );
+
+        final IngredientDto createdIngredient1 = ingredientService.createIngredient( ingredient1 );
+        final IngredientDto fetchedIngredient1 = ingredientService.getIngredientById( createdIngredient1.getId() );
+        assertAll( "Ingredient contents", () -> assertEquals( "Coffee", fetchedIngredient1.getName() ),
+                () -> assertEquals( 5, fetchedIngredient1.getAmount() ) );
+
+        ingredientService.deleteIngredient( fetchedIngredient1.getId() );
+
+    }
+
 }
