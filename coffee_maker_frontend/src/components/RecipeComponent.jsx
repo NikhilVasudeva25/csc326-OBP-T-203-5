@@ -1,175 +1,206 @@
-import { useState } from 'react'
-import { createRecipe } from '../services/RecipesService'
-import { useNavigate } from 'react-router-dom'
+/** Frontend for Adding a Recipe and Editing a Recipe 
+ * It should be noticed that two prompts were given to ChatGpt to create this file.
+ * Prompt 1: *Image was given of Add Recipe page* 
+ * Look at my current page right here in the image. Here is the code for this component that I 
+ * have so far. How do I add code to make it where Everytime I click a Add Ingredient, two new text
+ * boxes appear with no values inside of them. Also, I have the remove button. How do I make it where
+ * when the remove button is clicked, that row is gone fro the table. Also, when Im updating the value 
+ * in one of the text boxes, what do I do to actually make it update.
+ * 
+ * 
+ * Prompt 2: Can you make it where the remove button is read and actually fits in the column under Actions.
+ * Also can you make it where the Add Ingredient button is green. Here is my code
+ * *An image of my component page was given too*
+*/
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { createRecipe } from '../services/RecipesService';
 
-/** Form to create a new recipe. */
 const RecipeComponent = () => {
+  const navigate = useNavigate();
+  /** name of Recipe */
+  const [name, setName] = useState('');
+  /** price of recipe */
+  const [price, setPrice] = useState('');
 
-    const [name, setName] = useState("")
-    const [price, setPrice] = useState("")
-    const [coffee, setCoffee] = useState("")
-    const [milk, setMilk] = useState("")
-    const [sugar, setSugar] = useState("")
-    const [chocolate, setChocolate] = useState("")
+  // Ingredients array
+  const [ingredients, setIngredients] = useState([]);
 
-    const navigator = useNavigate()
-    const [errors, setErrors] = useState({
-        general: "",
-        name: "",
-        price: "",
-        coffee: "",
-        milk: "",
-        sugar: "",
-        chocolate: "",
-    })
+  // Error or success messages
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
 
-    function saveRecipe(e) {
-        e.preventDefault();
+  /** Adds a blank ingredient row to the table so user can fill it in. */
+  const handleAddIngredient = () => {
+    setIngredients((prev) => [...prev, { name: '', amount: '' }]);
+  };
 
-        if (validateForm()) {
-            const recipe = {name, price, coffee, milk, sugar, chocolate}
-            console.log(recipe)
+  /** Removes ingredient at the given index. */
+  const handleRemoveIngredient = (index) => {
+    setIngredients((prev) => prev.filter((_, i) => i !== index));
+  };
 
-            createRecipe(recipe).then((response) => {
-                console.log(response.data)
-                navigator("/recipes")
-            }).catch(error => {
-                console.error(error)
-                const errorsCopy = {... errors}
-                if (error.response.status == 507) {
-                    errorsCopy.general = "Recipe list is at capacity."
-                } 
-                if (error.response.status == 409) {
-                    errorsCopy.general = "Duplicate recipe name."
-                }
+  /** Called when user changes ingredient name or amount in a table row. */
+  const handleIngredientChange = (index, field, value) => {
+    setIngredients((prev) => {
+      const updated = [...prev];
+      updated[index] = { ...updated[index], [field]: value };
+      return updated;
+    });
+  };
 
-                setErrors(errorsCopy)
-            })
-        }
+  /** Validates and then calls POST /api/recipes with the final data. */
+  const handleSaveRecipe = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccess('');
+
+    // Basic validations
+    if (!name.trim()) {
+      setError('Recipe name is required.');
+      return;
     }
 
-    function validateForm() {
-        let valid = true
-        
-        const errorsCopy = {... errors}
+    const numericPrice = parseInt(price, 10);
+    if (isNaN(numericPrice) || numericPrice <= 0) {
+      setError('Recipe price must be a positive integer.');
+      return;
+    }
+    if (ingredients.length === 0) {
+      setError('Recipe must have at least one ingredient.');
+      return;
+    }
+    // Convert each ingredient's amount to integer and validate
+    const finalIngredients = [];
+    for (const ing of ingredients) {
+      if (!ing.name.trim()) {
+        setError('All ingredients must have a name.');
+        return;
+      }
+      const amt = parseInt(ing.amount, 10);
+      if (isNaN(amt) || amt <= 0) {
+        setError(`Ingredient "${ing.name}" must have a positive integer amount.`);
+        return;
+      }
+      finalIngredients.push({ name: ing.name, amount: amt });
+    }
+    // Construct the recipe object the backend expects
+    const recipePayload = {
+      name: name,
+      price: numericPrice,
+      ingredients: finalIngredients
+    };
 
-        if (name.trim()) {
-            errorsCopy.name = ""
+    try {
+      const response = await createRecipe(recipePayload);
+      console.log('Recipe created:', response.data);
+      setSuccess(`Recipe "${response.data.name}" created successfully!`);
+      // Optionally navigate to list of recipes
+      navigate('/recipes');
+    } catch (err) {
+      // Handle error responses from the backend
+      console.error(err);
+      if (err.response) {
+        if (err.response.status === 409) {
+          setError('Duplicate recipe name. Please choose another name.');
+        } else if (err.response.status === 400) {
+          setError('Invalid input or recipe at capacity (maybe 3 recipes max).');
         } else {
-            errorsCopy.name = "Name is required."
-            valid = false
+          setError('Invalid number of recipes');
         }
-
-        
-
-        setErrors(errorsCopy)
-
-        return valid
+      } else {
+        setError('Network error or server is down.');
+      }
     }
+  };
 
-    function getGeneralErrors() {
-        if (errors.general) {
-            return <div className="p-3 mb-2 bg-danger text-white">{errors.general}</div>
-        }
-    }
+  return (
+    <div className="container">
+      <h2>Add Recipe</h2>
+      {error && <p style={{ color: 'red' }}>{error}</p>}
+      {success && <p style={{ color: 'green' }}>{success}</p>}
+      <div>
+        <label style={{ display: 'block', marginTop: '1rem' }}>Recipe Name</label>
+        <input
+          type="text"
+          placeholder="Enter recipe name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
 
-    return (
-        <div className="container">
-            <br /><br />
-            <div className="row">
-                <div className="card col-md-6 offset-md-3">
-                    <h2 className="text-center">Add Recipe</h2>
+        <label style={{ display: 'block', marginTop: '1rem' }}>Recipe Price</label>
+        <input
+          type="number"
+          placeholder="Enter recipe price"
+          value={price}
+          onChange={(e) => setPrice(e.target.value)}
+        />
+      </div>
+      <h3 style={{ marginTop: '2rem' }}>Ingredients</h3>
+      <table style={{ borderCollapse: 'collapse' }}>
+        <thead>
+          <tr>
+            <th style={{ border: '1px solid #ccc', padding: '8px' }}>Name</th>
+            <th style={{ border: '1px solid #ccc', padding: '8px' }}>Amount</th>
+            <th style={{ border: '1px solid #ccc', padding: '8px' }}>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ingredients.map((ing, index) => (
+            <tr key={index}>
+              <td style={{ border: '1px solid #ccc', padding: '8px' }}>
+                <input
+                  type="text"
+                  value={ing.name}
+                  onChange={(e) => handleIngredientChange(index, 'name', e.target.value)}
+                />
+              </td>
+              <td style={{ border: '1px solid #ccc', padding: '8px' }}>
+                <input
+                  type="number"
+                  value={ing.amount}
+                  onChange={(e) => handleIngredientChange(index, 'amount', e.target.value)}
+                />
+              </td>
+              <td style={{ border: '1px solid #ccc', padding: '8px' }}>
+                <button
+                  style={{
+                    backgroundColor: 'red',
+                    color: 'white',
+                    border: 'none',
+                    padding: '6px 12px',
+                    cursor: 'pointer',
+                    borderRadius: '4px'
+                  }}
+                  onClick={() => handleRemoveIngredient(index)}
+                >
+                  Remove
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <button
+        style={{
+          marginTop: '1rem',
+          backgroundColor: 'green',
+          color: 'white',
+          border: 'none',
+          padding: '6px 12px',
+          cursor: 'pointer',
+          borderRadius: '4px'
+        }}
+        onClick={handleAddIngredient}
+      >
+        + Add Ingredient
+      </button>
+      <br />
+      <button style={{ marginTop: '2rem' }} onClick={handleSaveRecipe}>
+        Save Recipe
+      </button>
+    </div>
+  );
+};
 
-                    <div className="card-body">
-                        { getGeneralErrors() }
-                        <form>
-                            <div className="form-group mb-2">
-                                <label className="form-label">Recipe Name</label>
-                                <input 
-                                    type="text"
-                                    name="recipeName"
-                                    placeholder="Enter Recipe Name"
-                                    value={name}
-                                    onChange={(e) => setName(e.target.value)}
-                                    className={`form-control ${errors.name ? "is-invalid":""}`}
-                                >
-                                </input>
-                                {errors.name && <div className="invalid-feedback">{errors.name}</div>}
-                            </div>
-
-                            <div className="form-group mb-2">
-                                <label className="form-label">Recipe Price</label>
-                                <input 
-                                    type="text"
-                                    name="recipePrice"
-                                    placeholder="Enter Recipe Price (as an integer)"
-                                    value={price}
-                                    onChange={(e) => setPrice(e.target.value)}
-                                    className="form-control"
-                                >
-                                </input>
-                            </div>
-
-                            <div className="form-group mb-2">
-                                <label className="form-label">Amount Coffee</label>
-                                <input 
-                                    type="text"
-                                    name="recipeName"
-                                    placeholder="Enter Amount Coffee"
-                                    value={coffee}
-                                    onChange={(e) => setCoffee(e.target.value)}
-                                    className="form-control"
-                                >
-                                </input>
-                            </div>
-
-                            <div className="form-group mb-2">
-                                <label className="form-label">Amount Milk</label>
-                                <input 
-                                    type="text"
-                                    name="recipeName"
-                                    placeholder="Enter Amount Milk"
-                                    value={milk}
-                                    onChange={(e) => setMilk(e.target.value)}
-                                    className="form-control"
-                                >
-                                </input>
-                            </div>
-
-                            <div className="form-group mb-2">
-                                <label className="form-label">Amount Sugar</label>
-                                <input 
-                                    type="text"
-                                    name="recipeName"
-                                    placeholder="Enter Amount Sugar"
-                                    value={sugar}
-                                    onChange={(e) => setSugar(e.target.value)}
-                                    className="form-control"
-                                >
-                                </input>
-                            </div>
-
-                            <div className="form-group mb-2">
-                                <label className="form-label">Amount Chocolate</label>
-                                <input 
-                                    type="text"
-                                    name="recipeName"
-                                    placeholder="Enter Amount Chocolate"
-                                    value={chocolate}
-                                    onChange={(e) => setChocolate(e.target.value)}
-                                    className="form-control"
-                                >
-                                </input>
-                            </div>
-
-                            <button className="btn btn-success" onClick={(e) => saveRecipe(e)}>Submit</button>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
-    )
-
-}
-
-export default RecipeComponent
+export default RecipeComponent;

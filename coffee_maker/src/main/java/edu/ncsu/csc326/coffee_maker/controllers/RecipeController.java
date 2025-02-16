@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import edu.ncsu.csc326.coffee_maker.dto.IngredientDto;
 import edu.ncsu.csc326.coffee_maker.dto.RecipeDto;
 import edu.ncsu.csc326.coffee_maker.exception.ResourceNotFoundException;
+import edu.ncsu.csc326.coffee_maker.repositories.RecipeRepository;
 import edu.ncsu.csc326.coffee_maker.services.RecipeService;
 
 /**
@@ -31,6 +32,8 @@ public class RecipeController {
     /** Connection to RecipeService */
     @Autowired
     private RecipeService recipeService;
+    @Autowired
+    private RecipeRepository recipeRepository;
 
     /**
      * REST API method to provide GET access to all recipes in the system
@@ -66,6 +69,7 @@ public class RecipeController {
      */
     @PostMapping
     public ResponseEntity<RecipeDto> createRecipe ( @RequestBody final RecipeDto recipeDto ) {
+    	if(recipeRepository.findAll().size() >= 3) return new ResponseEntity<>( recipeDto, HttpStatus.BAD_REQUEST );
         if ( recipeService.isDuplicateName( recipeDto.getName() ) ) {
             return new ResponseEntity<>( recipeDto, HttpStatus.CONFLICT );
         }
