@@ -15,7 +15,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import edu.ncsu.csc326.coffee_maker.dto.IngredientDto;
+import edu.ncsu.csc326.coffee_maker.dto.InventoryDto;
 import edu.ncsu.csc326.coffee_maker.services.IngredientService;
+import edu.ncsu.csc326.coffee_maker.services.InventoryService;
 
 @CrossOrigin ( "*" )
 @RestController
@@ -25,6 +27,9 @@ public class IngredientController {
     /** Connection to ingredient service */
     @Autowired
     IngredientService ingredientService;
+
+    @Autowired
+    InventoryService  inventoryService;
 
     /**
      * REST API method to provide POST access to the Ingredient model.
@@ -36,7 +41,14 @@ public class IngredientController {
      */
     @PostMapping
     public ResponseEntity<IngredientDto> createIngredient ( @RequestBody final IngredientDto ingredientDto ) {
-    	if(ingredientDto.getAmount() < 1) return new ResponseEntity<>( ingredientDto, HttpStatus.BAD_REQUEST );
+        if ( ingredientDto.getAmount() < 1 ) {
+            return new ResponseEntity<>( ingredientDto, HttpStatus.BAD_REQUEST );
+        }
+        InventoryDto inventoryDto = inventoryService.getInventory();
+        if ( inventoryDto.getInventory().containsKey( ingredientDto.getName() ) ) {
+            return new ResponseEntity<>( ingredientDto, HttpStatus.BAD_REQUEST );
+        }
+
         final IngredientDto savedIngredientDto = ingredientService.createIngredient( ingredientDto );
         return ResponseEntity.ok( savedIngredientDto );
     }

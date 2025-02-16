@@ -1,6 +1,10 @@
 package edu.ncsu.csc326.coffee_maker.controllers;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -46,8 +50,15 @@ public class InventoryController {
      *            amounts to add to inventory
      * @return response to the request
      */
-    @PutMapping
+    @SuppressWarnings("unchecked")
+	@PutMapping
     public ResponseEntity<InventoryDto> updateInventory(@RequestBody InventoryDto inventoryDto) {
+    	Map<String, Integer> map = inventoryDto.getInventory();
+    	for(Map.Entry<String, Integer> entry: map.entrySet()) {
+    		if(entry.getValue() <= 0) {
+    			return (ResponseEntity<InventoryDto>) ResponseEntity.badRequest();
+    		}
+    	}
         InventoryDto savedInventoryDto = inventoryService.updateInventory(inventoryDto);
         return ResponseEntity.ok(savedInventoryDto);
     }

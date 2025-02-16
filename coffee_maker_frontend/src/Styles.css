@@ -130,7 +130,6 @@
 		margin-bottom: 5em;
 }
 
-/************** Add New Ingredient *******************/
 .new-ingredient-container {
 	display: flex;
 	flex-direction: column;
@@ -188,4 +187,23 @@
 	height: 5em;
 	width: 20em;
 	border-radius: 45px;
+}
+
+
+
+.inventory-table {
+  width: 50%;
+  margin: 1rem auto; 
+  border-collapse: collapse; 
+}
+
+.inventory-table th,
+.inventory-table td {
+  border: 1px solid #ccc;
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.inventory-table thead {
+  background-color: #f2f2f2; 
 }
