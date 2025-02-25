@@ -85,7 +85,7 @@ public class InventoryDto {
 
         // Checks for invalid key/value pairs.
         for ( final Map.Entry<String, Integer> entry : inventoryMap.entrySet() ) {
-            if ( entry.getValue() <= 0 ) {
+            if ( entry.getValue() < 0 ) {
                 throw new IllegalArgumentException(
                         "Ingredient " + entry.getKey() + " has an invalid quantity: " + entry.getValue() );
             }
