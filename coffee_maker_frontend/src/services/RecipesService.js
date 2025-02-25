@@ -14,3 +14,10 @@ export const getRecipe = (id) => axios.get(REST_API_BASE_URL + "/" + id)
 
 /** DELETE Recipe - deletes the recipe with the given id */
 export const deleteRecipe = (id) => axios.delete(REST_API_BASE_URL + "/" + id)
+
+/** GET Recipe - Get recipe by name */
+export const getRecipeByName = (recipeName) => axios.get(`${REST_API_BASE_URL}/${recipeName}`);
+
+
+/** PUT Recipe - Update by id */
+export const updateRecipe = (id, recipeDto) => axios.put(`${REST_API_BASE_URL}/${id}`, recipeDto);

@@ -4,21 +4,21 @@ import { useNavigate } from 'react-router-dom';
 
 const ListRecipesComponent = () => {
   const [recipes, setRecipes] = useState([]);
-  const [allIngredients, setAllIngredients] = useState([]); // holds all unique ingredient names
+  const [allIngredients, setAllIngredients] = useState([]); 
   const navigate = useNavigate();
 
   useEffect(() => {
     getAllRecipes();
   }, []);
 
-  /** Fetch recipes, then gather all unique ingredient names */
+  // Fetches all recipes and extracts unique ingredient names. 
   function getAllRecipes() {
     listRecipes()
       .then((response) => {
-        const recipeData = response.data; // array of RecipeDto
+        const recipeData = response.data; 
         setRecipes(recipeData);
 
-        // Gather distinct ingredient names across all recipes
+		// Gather distinct ingredient names across all recipes. 
         const names = getAllIngredientNames(recipeData);
         setAllIngredients(names);
       })
@@ -27,12 +27,12 @@ const ListRecipesComponent = () => {
       });
   }
 
-  /** Navigates to /add-recipe */
+  // Navigates to the "Add Recipe" page.
   function addNewRecipe() {
     navigate('/add-recipe');
   }
 
-  /** Calls DELETE /api/recipes/{id}, then refetches */
+  // Delets a recipe by its id and refreshes the list. 
   function removeRecipe(id) {
     deleteRecipe(id)
       .then(() => {
@@ -43,7 +43,7 @@ const ListRecipesComponent = () => {
       });
   }
 
-  /** Returns an array of all unique ingredient names from all recipes */
+  // Gets all unique ingredient names from an array of recipes. 
   function getAllIngredientNames(recipeArray) {
     const ingredientSet = new Set();
     recipeArray.forEach((recipe) => {
@@ -51,10 +51,10 @@ const ListRecipesComponent = () => {
         ingredientSet.add(ing.name);
       });
     });
-    return Array.from(ingredientSet); // convert Set -> Array
+    return Array.from(ingredientSet); 
   }
 
-  /** Helper to return the amount of a given ingredient or 0 if missing */
+  // Returns the amount of a given ingredient for a recipe, or 0 if not found. 
   function getIngredientAmount(ingredients, name) {
     const found = ingredients.find(
       (ing) => ing.name.toLowerCase() === name.toLowerCase()
@@ -70,11 +70,9 @@ const ListRecipesComponent = () => {
             <tr>
               <th>Recipe Name</th>
               <th>Recipe Price</th>
-              {/* One column per unique ingredient name */}
               {allIngredients.map((ingName) => (
                 <th key={ingName}>Amount {ingName}</th>
               ))}
-              {/* New "Actions" column */}
               <th>Actions</th>
             </tr>
           </thead>
@@ -83,14 +81,12 @@ const ListRecipesComponent = () => {
               <tr key={recipe.id}>
                 <td>{recipe.name}</td>
                 <td>{recipe.price}</td>
-                {/* Show each ingredient's amount or 0 */}
                 {allIngredients.map((ingName) => (
                   <td key={ingName}>
                     {getIngredientAmount(recipe.ingredients, ingName)}
                   </td>
                 ))}
                 <td>
-                  {/* Red Delete Button */}
                   <button
                     style={{
                       backgroundColor: 'red',
@@ -105,7 +101,6 @@ const ListRecipesComponent = () => {
                   >
                     Delete
                   </button>
-                  {/* Edit Button (does nothing for now) */}
                   <button
                     style={{
                       backgroundColor: '#ccc',
@@ -116,7 +111,7 @@ const ListRecipesComponent = () => {
                       borderRadius: '4px'
                     }}
                     onClick={() => {
-                      // TODO: Implement your "Edit" flow later
+						navigate(`/edit-recipe/${recipe.name}`)
                     }}
                   >
                     Edit
@@ -127,10 +122,6 @@ const ListRecipesComponent = () => {
           </tbody>
         </table>
 
-        {/* 
-          We keep only the "Add Recipe" button below, 
-          removing the big "Edit Recipe" and "Delete Recipe" 
-        */}
         <div className="recipe-actions">
           <button className="recipe-action-button" onClick={addNewRecipe}>
             Add Recipe
