@@ -1,127 +1,121 @@
-import { useEffect, useState } from 'react'
-import { getInventory, updateInventory } from '../services/InventoryService'
-import '../Styles.css'
+/** GENERATIVE AI WAS USED. It should be noted that ChatGPT was used for this class with prompt:
+ * for this jsx, it currently displays the contents of the inventory. I want it to display the contents
+ * with an update button next to the amount. once clicked the amount will turn into a textbox that will 
+ * let the users type in how much they want to add. can you make this?
+ * *Insert old jsx file.*
+ */
 
-/** Creates the page for viewing and updating the inventory. */
+
+import React, { useEffect, useState } from 'react';
+import { getInventory, updateInventory } from '../services/InventoryService';
+import '../Styles.css';
+
+// Inventory Component
 const InventoryComponent = () => {
+  // State for inventory
+  const [inventory, setInventory] = useState({});
+  // State for editing an item in the inventory
+  const [editingItem, setEditingItem] = useState(null);
+  // State for the new amount in the inventory
+  const [newAmount, setNewAmount] = useState('');
+  // State for the error
+  const [error, setError] = useState('');
 
-    const [coffee, setCoffee] = useState("")
-    const [milk, setMilk] = useState("")
-    const [sugar, setSugar] = useState("")
-    const [chocolate, setChocolate] = useState("")
+  useEffect(() => {
+    fetchInventory();
+  }, []);
 
-    const [errors, setErrors] = useState({
-        general: "",
-        coffee: "",
-        milk: "",
-        sugar: "",
-        chocolate: "",
-    })
+  // Gets the inventory.
+  const fetchInventory = () => {
+    getInventory()
+      .then((response) => {
+        setInventory(response.data.inventory);
+      })
+      .catch((err) => {
+        console.error(err);
+        setError('Could not fetch inventory.');
+      });
+  };
 
-    useEffect(() => {
-        getInventory().then((response) => {
-            setCoffee(response.data.coffee)
-            setMilk(response.data.milk)
-            setSugar(response.data.sugar)
-            setChocolate(response.data.chocolate)
-        }).catch(error => {
-            console.error(error)
-        })
-    }, [])
+  // Hangles the editing and setting of the new amount.
+  const handleUpdateClick = (ingredient, currentAmount) => {
+    setEditingItem(ingredient);
+    setNewAmount(currentAmount);
+  };
 
-    function modifyInventory(e) {
-        e.preventDefault()
+  // Handles the change in the amount.
+  const handleAmountChange = (e) => {
+    setNewAmount(e.target.value);
+  };
 
-        if (validateForm()) {
-            const inventory = {coffee, milk, sugar, chocolate}
-            console.log(inventory)
+  // Handles the amount when submitting with calls to the backend for updateInventory.
+  const handleAmountSubmit = (ingredient) => {
+	// Amount entered.
+    const updatedInventory = { [ingredient]: parseInt(newAmount, 10)};
 
-            updateInventory(inventory).then((response) => {
-                console.log(response.data)
-            }).catch(error => {
-                console.error(error)
-            })
-        }
-    }
+	// If the inventory is valid.
+    updateInventory({ inventory: updatedInventory })
+      .then(() => {
+        fetchInventory();
+        setEditingItem(null);
+		setError("");
+      })
+	  // If the inventory is not valid.
+      .catch((err) => {
+        console.error(err);
+        setError('Could not update inventory.');
+      });
+  };
 
-    function validateForm() {
-        let valid = true
+  return (
+    <div className="inventory-container">
+      <h2>Add Inventory</h2>
+      {error && <p style={{ color: 'red' }}>{error}</p>}
 
-        const errorsCopy = {... errors}
-		
-		const inventory = {coffee, milk, sugar, chocolate}
-		console.log(inventory)
+      {Object.keys(inventory).length === 0 ? (
+        <p>No ingredients found.</p>
+      ) : (
+        <table className="inventory-table">
+          <thead>
+            <tr>
+              <th>Ingredient</th>
+              <th>Amount</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {Object.entries(inventory).map(([ingredientName, amount]) => (
+              <tr key={ingredientName}>
+                <td>{ingredientName}</td>
+                <td>
+                  {editingItem === ingredientName ? (
+                    <input
+                      type="number"
+                      value={newAmount}
+                      onChange={handleAmountChange}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') handleAmountSubmit(ingredientName);
+                      }}
+                      autoFocus
+                    />
+                  ) : (
+                    amount
+                  )}
+                </td>
+                <td>
+                  {editingItem === ingredientName ? (
+                    <button onClick={() => handleAmountSubmit(ingredientName)}>Save</button>
+                  ) : (
+                    <button onClick={() => handleUpdateClick(ingredientName, amount)}>Update</button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+};
 
-		if (coffee < 0) {
-            errorsCopy.coffee = "Coffee amount must be a positive integer"
-			valid = false;
-        }
-
-		if (milk < 0) {
-            errorsCopy.milk = "Milk amount must be a positive integer"
-			valid = false;
-        }
-		
-		if (sugar < 0) {
-            errorsCopy.sugar = "Sugar amount must be a positive integer"
-			valid = false;
-        }
-
-		if (chocolate < 0) {
-            errorsCopy.chocolate = "Chocolate amount must be a positive integer"
-			valid = false;
-        }
-		
-		setErrors(errorsCopy)
-
-        return valid
-    }
-
-    function getGeneralErrors() {
-        if (errors.general) {
-            return <div className="p-3 mb-2 bg-danger text-white">{errors.general}</div>
-        }
-    }
-
-    return (
-		<div class="inventory-container">
-	    	<div class="ingredients-container">
-				<h2>Inventory of Ingredients</h2>
-				<div class="ingredient">
-					<label class="ingredient-label">Amount Sugar</label>
-					<input class="ingredient-input" type="text" placeholder="Enter amount of Sugar"></input>
-				</div>
-				<div class="ingredient">
-					<label class="ingredient-label">Amount Chocolate</label>
-					<input class="ingredient-input" type="text" placeholder="Enter amount of Chocolate"></input>
-				</div>
-				<div class="ingredient">
-					<label class="ingredient-label">Amount Coffee</label>
-					<input class="ingredient-input" type="text" placeholder="Enter amount of Coffee"></input>
-				</div>
-				<div class="ingredient">
-					<label class="ingredient-label">Amount Tea</label>
-					<input class="ingredient-input" type="text" placeholder="Enter amount of Tea"></input>
-				</div>
-				<div class="ingredient">
-					<label class="ingredient-label">Amount Cream</label>
-					<input class="ingredient-input" type="text" placeholder="Enter amount of Cream"></input>
-				</div>
-				<div class="ingredient">
-					<label class="ingredient-label">Amount Milk</label>
-					<input class="ingredient-input" type="text" placeholder="Enter amount of Milk"></input>
-				</div>
-				<div class="ingredient">
-					<label class="ingredient-label">Amount Cinnamon</label>
-					<input class="ingredient-input" type="text" placeholder="Enter amount of Cinnamon"></input>
-				</div>
-			</div>
-			<div class="action-container">
-				<button class="ingredient-button">Save Inventory</button>
-				<button class="ingredient-button">Back to Menu</button>
-			</div>
-		</div>
-    )
-}
-
-export default InventoryComponent
+export default InventoryComponent;

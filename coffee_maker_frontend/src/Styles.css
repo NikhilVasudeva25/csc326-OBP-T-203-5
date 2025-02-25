@@ -80,6 +80,28 @@
 /********** Inventory *****************/
 .inventory-container {
 	display: flex;
+	flex-direction: column;
+}
+
+.inventory-container h2 {
+	align-items: right;
+}
+
+
+.inventory-container td button {
+	width: 5em;
+    height: 2.5em;
+    margin: 0.5em;
+    border: 1px solid black;
+    text-decoration: none;
+    color: black;
+    background-color: #EFEFEF;
+    border-radius: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1em;
+    padding: 0;
 }
 
 .ingredients-container {
@@ -130,7 +152,6 @@
 		margin-bottom: 5em;
 }
 
-/************** Add New Ingredient *******************/
 .new-ingredient-container {
 	display: flex;
 	flex-direction: column;
@@ -188,4 +209,23 @@
 	height: 5em;
 	width: 20em;
 	border-radius: 45px;
+}
+
+
+
+.inventory-table {
+  width: 50%;
+  margin: 1rem auto; 
+  border-collapse: collapse; 
+}
+
+.inventory-table th,
+.inventory-table td {
+  border: 1px solid #ccc;
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.inventory-table thead {
+  background-color: #f2f2f2; 
 }

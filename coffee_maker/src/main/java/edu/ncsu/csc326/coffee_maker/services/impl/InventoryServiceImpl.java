@@ -1,6 +1,7 @@
 
 package edu.ncsu.csc326.coffee_maker.services.impl;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -70,11 +71,14 @@ public class InventoryServiceImpl implements InventoryService {
 
         final Map<String, Integer> currInventory = inventory.getInventory();
         final Map<String, Integer> updatedInventory = inventoryDto.getInventory();
-
-        currInventory.putAll( updatedInventory );
-
-        inventory.setInventory( currInventory );
-        inventory.setInventory( inventoryDto.getInventory() );
+        Map<String, Integer> newInventory = new HashMap<>(currInventory);
+        for(Map.Entry<String, Integer> entry: updatedInventory.entrySet()) {
+        	String name = entry.getKey();
+        	int amount = entry.getValue();
+        	 newInventory.put(name, newInventory.getOrDefault(name, 0) + amount);
+        }
+        
+        inventory.setInventory(newInventory);
         final Inventory savedInventory = inventoryRepository.save( inventory );
 
         return InventoryMapper.mapToInventoryDto( savedInventory );
