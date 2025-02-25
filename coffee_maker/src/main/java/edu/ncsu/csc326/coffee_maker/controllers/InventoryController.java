@@ -1,10 +1,8 @@
 package edu.ncsu.csc326.coffee_maker.controllers;
 
-import java.util.HashMap;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,50 +15,52 @@ import edu.ncsu.csc326.coffee_maker.dto.InventoryDto;
 import edu.ncsu.csc326.coffee_maker.services.InventoryService;
 
 /**
- * Controller for CoffeeMaker's inventory.  The inventory is a singleton; there's
- * only one row in the database that contains the current inventory for the system.
+ * Controller for CoffeeMaker's inventory. The inventory is a singleton; there's
+ * only one row in the database that contains the current inventory for the
+ * system.
  */
-@CrossOrigin("*")
+@CrossOrigin ( "*" )
 @RestController
-@RequestMapping("/api/inventory")
+@RequestMapping ( "/api/inventory" )
 public class InventoryController {
-    
+
     /**
      * Connection to inventory service for manipulating the Inventory model.
      */
     @Autowired
     private InventoryService inventoryService;
-    
-     /**
+
+    /**
      * REST API endpoint to provide GET access to the CoffeeMaker's singleton
-     * Inventory. 
+     * Inventory.
      *
      * @return response to the request
      */
     @GetMapping
-    public ResponseEntity<InventoryDto> getInventory() {
-        InventoryDto inventoryDto = inventoryService.getInventory();
-        return ResponseEntity.ok(inventoryDto);
+    public ResponseEntity<InventoryDto> getInventory () {
+        final InventoryDto inventoryDto = inventoryService.getInventory();
+        return ResponseEntity.ok( inventoryDto );
     }
-    
+
     /**
      * REST API endpoint to provide update access to the CoffeeMaker's singleton
      * Inventory.
+     *
      * @param inventory
      *            amounts to add to inventory
      * @return response to the request
      */
-    @SuppressWarnings("unchecked")
-	@PutMapping
-    public ResponseEntity<InventoryDto> updateInventory(@RequestBody InventoryDto inventoryDto) {
-    	Map<String, Integer> map = inventoryDto.getInventory();
-    	for(Map.Entry<String, Integer> entry: map.entrySet()) {
-    		if(entry.getValue() <= 0) {
-    			return (ResponseEntity<InventoryDto>) ResponseEntity.badRequest();
-    		}
-    	}
-        InventoryDto savedInventoryDto = inventoryService.updateInventory(inventoryDto);
-        return ResponseEntity.ok(savedInventoryDto);
+    @SuppressWarnings ( "unchecked" )
+    @PutMapping
+    public ResponseEntity<InventoryDto> updateInventory ( @RequestBody final InventoryDto inventoryDto ) {
+        final Map<String, Integer> map = inventoryDto.getInventory();
+        for ( final Map.Entry<String, Integer> entry : map.entrySet() ) {
+            if ( entry.getValue() < 0 ) {
+                return (ResponseEntity<InventoryDto>) ResponseEntity.badRequest();
+            }
+        }
+        final InventoryDto savedInventoryDto = inventoryService.updateInventory( inventoryDto );
+        return ResponseEntity.ok( savedInventoryDto );
     }
 
 }
