@@ -54,11 +54,8 @@ public class InventoryController {
     @PutMapping
     public ResponseEntity<InventoryDto> updateInventory ( @RequestBody final InventoryDto inventoryDto ) {
         final Map<String, Integer> map = inventoryDto.getInventory();
-        for ( final Map.Entry<String, Integer> entry : map.entrySet() ) {
-            if ( entry.getValue() < 0 ) {
-                return (ResponseEntity<InventoryDto>) ResponseEntity.badRequest();
-            }
-        }
+        //for ( final Map.Entry<String, Integer> entry : map.entrySet() ) {
+
         final InventoryDto savedInventoryDto = inventoryService.updateInventory( inventoryDto );
         return ResponseEntity.ok( savedInventoryDto );
     }
