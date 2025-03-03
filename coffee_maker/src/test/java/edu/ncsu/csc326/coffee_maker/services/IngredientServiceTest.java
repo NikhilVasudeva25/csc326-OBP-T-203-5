@@ -10,6 +10,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
 import edu.ncsu.csc326.coffee_maker.dto.IngredientDto;
+import edu.ncsu.csc326.coffee_maker.entity.Ingredient;
 
 /**
  * Tests IngredientServiceImpl.
@@ -35,9 +36,12 @@ public class IngredientServiceTest {
     @Test
     @Transactional
     public void testCreateIngredient () {
-
         final IngredientDto ingredient1 = new IngredientDto( "Coffee", 5 );
-
+        Ingredient test1 = new Ingredient("coffee",5);
+        //Ingredient test2 = new Ingredient("Coffee",5);
+        Ingredient test3 = new Ingredient("Milkdsad",5);
+        assertEquals(ingredient1.compareTo(test1),-1);
+        assertEquals(ingredient1.compareTo(test3), 1);
         final IngredientDto createdIngredient1 = ingredientService.createIngredient( ingredient1 );
         assertAll( "Ingredient contents", () -> assertEquals( "Coffee", createdIngredient1.getName() ),
                 () -> assertEquals( 5, createdIngredient1.getAmount() ) );
