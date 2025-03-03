@@ -153,9 +153,6 @@ const ListRecipesComponent = () => {
           <a className="recipe-options-button" href="http://localhost:3000/add-ingredient">
             Add Ingredient
           </a>
-          <a className="recipe-options-button" href="#">
-            Remove Ingredient
-          </a>
         </div>
       </div>
     </div>
